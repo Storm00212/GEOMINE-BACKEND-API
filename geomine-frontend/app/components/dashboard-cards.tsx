@@ -168,7 +168,7 @@ export function LoadingGauges({
               <HealthGauge value={loadingPct} size={56} />
             </div>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className={"font-mono text-[20px] font-semibold " + toneText}>
+              <span className={"font-mono text-[20px] font-semibold tabular-nums " + toneText}>
                 {loadingPct === null || loadingPct === undefined ? "—" : `${loadingPct}%`}
               </span>
               <span className="font-mono text-[10px] text-ink-faint">
@@ -246,7 +246,7 @@ export function BearingTempStrip({
                   style={{ width: pct + "%" }}
                 />
               </div>
-              <div className={"w-[58px] shrink-0 text-right font-mono text-[12px] " + text}>
+              <div className={"w-[58px] shrink-0 text-right font-mono text-[12px] tabular-nums " + text}>
                 {t === null || t === undefined ? "—" : `${t.toFixed(1)}°C`}
               </div>
             </div>
@@ -334,7 +334,7 @@ export function HealthSparklineStrip({
               <div className="min-w-0 truncate text-[12.5px] font-medium text-ink">
                 {s.name}
               </div>
-              <div className={"font-mono text-[18px] font-semibold " + tone}>
+              <div className={"font-mono text-[18px] font-semibold tabular-nums " + tone}>
                 {s.health_index === null || s.health_index === undefined ? "—" : Math.round(s.health_index)}
               </div>
             </div>

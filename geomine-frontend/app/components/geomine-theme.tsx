@@ -299,7 +299,7 @@ export function CountUp({
     };
   }, [value, duration]);
 
-  return <span className={className}>{Math.round(display)}</span>;
+  return <span className={"tabular-nums " + className}>{Math.round(display)}</span>;
 }
 
 export function Chip({
@@ -396,7 +396,7 @@ export function StatCard({
   return (
     <div className={"rounded-lg border border-line-soft bg-panel p-4 " + className}>
       <div className="text-[11.5px] text-ink-dim">{label}</div>
-      <div className={"mt-1.5 font-mono text-2xl font-semibold " + TONE_TEXT[tone]}>
+      <div className={"mt-1.5 font-mono text-2xl font-semibold tabular-nums " + TONE_TEXT[tone]}>
         {value}
       </div>
     </div>
@@ -417,7 +417,7 @@ export function MetricTile({
   return (
     <div className="rounded-md bg-panel-alt p-3">
       <div className="text-[10.5px] leading-[1.3] text-ink-dim">{label}</div>
-      <div className={"mt-1 font-mono text-[15px] font-semibold " + TONE_TEXT[tone]}>
+      <div className={"mt-1 font-mono text-[15px] font-semibold tabular-nums " + TONE_TEXT[tone]}>
         {value}
       </div>
       {hint && <div className="mt-0.5 font-mono text-[9.5px] text-ink-faint">{hint}</div>}
@@ -588,7 +588,7 @@ export function FleetRow({
             <div className="font-mono text-[9.5px] uppercase tracking-[0.5px] text-ink-faint">
               {m.label}
             </div>
-            <div className={"font-mono text-[13px] font-semibold " + TONE_TEXT[m.tone ?? "neutral"]}>
+            <div className={"font-mono text-[13px] font-semibold tabular-nums " + TONE_TEXT[m.tone ?? "neutral"]}>
               {m.value}
             </div>
           </div>
@@ -731,7 +731,7 @@ export function HealthGauge({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-mono text-[18px] font-semibold" style={{ color }}>
+        <span className="font-mono text-[18px] font-semibold tabular-nums" style={{ color }}>
           {value === null || value === undefined ? "—" : value}
         </span>
         <span className="font-mono text-[8px] uppercase tracking-[1px] text-ink-faint">health</span>
