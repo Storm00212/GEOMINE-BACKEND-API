@@ -634,6 +634,8 @@ export function FleetRow({
   metrics,
   canDelete,
   onDelete,
+  tint,
+  reason,
 }: {
   id?: string;
   href: string;
@@ -643,6 +645,10 @@ export function FleetRow({
   metrics: { label: string; value: string | number; tone?: StatusTone }[];
   canDelete?: boolean;
   onDelete?: (id: string) => Promise<void>;
+  /** Row tint for "Act now" grouping: "red" (Act), "amber" (Watch), or undefined */
+  tint?: "red" | "amber";
+  /** Short reason text for generators needing action */
+  reason?: string;
 }) {
   const [deleting, setDeleting] = useState(false);
 
@@ -657,16 +663,26 @@ export function FleetRow({
     }
   }
 
+  const tintClasses = {
+    red: "bg-red-dim/30 border-status-red",
+    amber: "bg-amber-dim/30 border-status-amber",
+    undefined: "hover:bg-panel-alt/50",
+  };
+
   return (
     <Link
       href={href}
-      className="flex items-center justify-between border-b border-line-soft px-2 py-3 last:border-b-0 hover:bg-panel-alt/50"
+      className={
+        "flex items-center justify-between border-b border-line-soft px-2 py-3 last:border-b-0 " +
+        (tint ? tintClasses[tint] : tintClasses.undefined)
+      }
     >
       <div className="flex min-w-0 items-center gap-3">
         <StatusDot tone={status} />
         <div className="min-w-0">
           <div className="truncate text-[13.5px] font-medium text-ink">{name}</div>
           {sub && <div className="mt-0.5 truncate text-[11px] text-ink-faint">{sub}</div>}
+          {reason && <div className="mt-0.5 truncate text-[11px] text-amber">{reason}</div>}
         </div>
       </div>
       <div className="flex items-center gap-5 sm:gap-7">

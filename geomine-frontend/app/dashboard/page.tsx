@@ -266,6 +266,9 @@ export default function DashboardPage() {
                   const status = statusFromHealth(s.health_index);
                   const loc = machines.find((m) => m.id === s.machine_id)?.location;
                   const r = recommendations.get(s.machine_id);
+                  const recStatus = r?.status ?? "insufficient_data";
+                  const tint = recStatus === "needs_maintenance" ? "red" : recStatus === "watch" ? "amber" : undefined;
+                  const reason = r?.reasons?.[0];
                   return (
                     <FleetRow
                       key={s.machine_id}
@@ -273,6 +276,8 @@ export default function DashboardPage() {
                       name={s.name}
                       sub={`${loc ?? "Site"} — ${relTime(s.last_reading_at)}${r && r.status !== "healthy" ? ` · ${r.status.replace("_", " ")}` : ""}`}
                       status={status}
+                      tint={tint}
+                      reason={reason}
                       metrics={[
                         { label: "LOADING", value: fmtPct(s.loading_pct) },
                         {
