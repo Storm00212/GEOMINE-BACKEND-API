@@ -16,6 +16,14 @@ export const TONE_DOT: Record<StatusTone, string> = {
   neutral: "gm-dot green",
 };
 
+export const TONE_LABEL: Record<StatusTone, string> = {
+  green: "Healthy",
+  amber: "Watch",
+  red: "Act",
+  cyan: "Info",
+  neutral: "Unknown",
+};
+
 export function statusFromHealth(health: number | null | undefined): StatusTone {
   if (health === null || health === undefined) return "neutral";
   if (health >= 80) return "green";

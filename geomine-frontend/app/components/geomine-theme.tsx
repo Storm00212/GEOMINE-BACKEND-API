@@ -10,11 +10,44 @@ import {
   StatusTone,
   TONE_TEXT,
   TONE_DOT,
+  TONE_LABEL,
   statusFromHealth,
 } from "./theme-utils";
 
 export type { StatusTone } from "./theme-utils";
-export { statusFromHealth } from "./theme-utils";
+export { statusFromHealth, TONE_LABEL } from "./theme-utils";
+
+export const TONE_ICON: Record<StatusTone, React.ReactNode> = {
+  green: (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M13 4L6 11l-3-3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  amber: (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M8 2v8M8 12v2" strokeLinecap="round" />
+      <path d="M4 12h8" strokeLinecap="round" />
+    </svg>
+  ),
+  red: (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="8" cy="8" r="6" />
+      <path d="M8 5v4M8 11v1" strokeLinecap="round" />
+    </svg>
+  ),
+  cyan: (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="8" cy="8" r="6" />
+      <path d="M8 5v4M8 11v1" strokeLinecap="round" />
+    </svg>
+  ),
+  neutral: (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="8" cy="8" r="6" />
+      <path d="M8 5v4M8 11v1" strokeLinecap="round" />
+    </svg>
+  ),
+};
 
 export type NavKey = "entry" | "dashboard" | "machines" | "reports";
 
@@ -487,6 +520,60 @@ export function Button({
 
 export function StatusDot({ tone }: { tone: StatusTone }) {
   return <span className={TONE_DOT[tone]} />;
+}
+
+export interface StatusIndicatorProps {
+  tone: StatusTone;
+  size?: "sm" | "md" | "lg";
+  showLabel?: boolean;
+  showIcon?: boolean;
+  className?: string;
+}
+
+/**
+ * Unified status indicator with dot, label, and icon.
+ * Ensures color is never the only signal (WCAG 1.4.1).
+ */
+export function StatusIndicator({
+  tone,
+  size = "md",
+  showLabel = true,
+  showIcon = true,
+  className = "",
+}: StatusIndicatorProps) {
+  const sizeClasses = {
+    sm: "gap-1.5 text-[11px]",
+    md: "gap-2 text-[12.5px]",
+    lg: "gap-2.5 text-[13.5px]",
+  };
+  const iconSizes = {
+    sm: 10,
+    md: 12,
+    lg: 14,
+  };
+
+  return (
+    <span
+      className={
+        "inline-flex items-center font-medium " +
+        TONE_TEXT[tone] +
+        " " +
+        sizeClasses[size] +
+        " " +
+        className
+      }
+      role="status"
+      aria-label={`${TONE_LABEL[tone]} status`}
+    >
+      <span className={TONE_DOT[tone]} aria-hidden="true" />
+      {showIcon && (
+        <span className="flex-shrink-0" aria-hidden="true">
+          {TONE_ICON[tone]}
+        </span>
+      )}
+      {showLabel && <span>{TONE_LABEL[tone]}</span>}
+    </span>
+  );
 }
 
 export function Badge({
