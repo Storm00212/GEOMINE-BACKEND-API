@@ -110,6 +110,7 @@ export default function DashboardPage() {
   const [range, setRange] = useState<Range>(60);
   const [filter, setFilter] = useState<FleetFilter>("all");
   const [lastFetch, setLastFetch] = useState<number | null>(null);
+  const [rangeKey, setRangeKey] = useState(0);
   const { data, loading, refetch: originalRefetch } = useBackendData<DashboardData>("/api/dashboard", {
     machines: [],
     recentReadings: [],
@@ -120,6 +121,11 @@ export default function DashboardPage() {
   const refetch = () => {
     setLastFetch(Date.now());
     originalRefetch();
+  };
+
+  const handleRangeChange = (d: Range) => {
+    setRange(d);
+    setRangeKey((k) => k + 1);
   };
 
   const { data: currentUser } = useBackendData<CurrentUserData>("/api/auth/me", {
@@ -220,7 +226,7 @@ export default function DashboardPage() {
               <button
                 key={d}
                 type="button"
-                onClick={() => setRange(d)}
+                onClick={() => handleRangeChange(d)}
                 className={
                   "rounded-[5px] px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.5px] transition " +
                   (range === d
@@ -302,7 +308,7 @@ export default function DashboardPage() {
         <section className="xl:col-span-7">
           <DividerLabel>Generator health · sorted by maintenance priority</DividerLabel>
           <FleetFilterChips value={filter} onChange={setFilter} counts={filterCounts} />
-          <Card className="max-h-[340px] overflow-y-auto !py-1">
+          <Card key={rangeKey} className="max-h-[340px] overflow-y-auto !py-1">
             {loading && fleetSnapshot.length === 0 ? (
               <div className="space-y-2 py-3">
                 {[0, 1, 2, 3].map((i) => (
@@ -397,7 +403,7 @@ export default function DashboardPage() {
           )}
 
           <SectionTitle hint={`${recentInRange.length} recent`}>Recent readings</SectionTitle>
-          <Card className={"overflow-y-auto !py-1 " + (flaggedByMachine.length > 0 ? "max-h-[200px]" : "max-h-[340px]")}>
+          <Card key={rangeKey} className={"overflow-y-auto !py-1 " + (flaggedByMachine.length > 0 ? "max-h-[200px]" : "max-h-[340px]")}>
             {loading ? (
               <div className="space-y-2 py-3">
                 {[0, 1, 2, 3, 4].map((i) => (

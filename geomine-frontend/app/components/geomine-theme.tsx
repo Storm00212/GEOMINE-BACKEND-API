@@ -927,6 +927,13 @@ export function HealthGauge({
   const c = 2 * Math.PI * r;
   const pct = value === null || value === undefined ? 0 : Math.max(0, Math.min(100, value));
   const offset = c - (pct / 100) * c;
+  const [animate, setAnimate] = useState(false);
+
+  useEffect(() => {
+    setAnimate(false);
+    // Trigger reflow to restart animation
+    requestAnimationFrame(() => setAnimate(true));
+  }, [value]);
 
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
@@ -941,12 +948,16 @@ export function HealthGauge({
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
-          strokeDashoffset={offset}
-          style={{ transition: "stroke-dashoffset 0.6s ease" }}
+          strokeDashoffset={animate ? offset : c}
+          style={{
+            transition: "stroke-dashoffset 0.6s ease-out",
+            transformOrigin: "center",
+          }}
+          className={animate ? "animate-gauge-sweep" : ""}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-mono text-[18px] font-semibold tabular-nums" style={{ color }}>
+        <span className="font-mono text-[18px] font-semibold tabular-nums animate-countup" style={{ color }}>
           {value === null || value === undefined ? "—" : value}
         </span>
         <span className="font-mono text-[8px] uppercase tracking-[1px] text-ink-faint">health</span>

@@ -217,6 +217,43 @@ body {
   }
 }
 
+/* Motion animations */
+@keyframes gauge-sweep {
+  from {
+    stroke-dashoffset: var(--c, 0);
+  }
+  to {
+    stroke-dashoffset: var(--offset, 0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.animate-gauge-sweep {
+  animation: gauge-sweep 0.6s ease-out forwards;
+}
+
+.animate-fade-range {
+  animation: fade-in 0.2s ease-out forwards;
+}
+
+.animate-countup {
+  animation: countup 0.7s ease-out forwards;
+}
+
+@keyframes countup {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
 /* Focus visible rings */
 .focus-ring {
   @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-base;
