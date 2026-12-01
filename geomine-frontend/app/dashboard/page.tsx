@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useBackendData } from "@/lib/use-backend-data";
 import { useFleetRecommendations } from "@/lib/use-fleet-recommendations";
@@ -47,6 +47,10 @@ interface DashboardData {
   fleetSnapshot: GeneratorHealthSnapshot[];
 }
 
+interface CurrentUserData {
+  profile: { role: string } | null;
+}
+
 type Range = 7 | 30 | 60;
 
 function relTime(iso: string | null) {
@@ -63,14 +67,62 @@ function fmtPct(v: number | null) {
   return v === null || v === undefined ? "—" : `${v}%`;
 }
 
+/** Last updated stamp with live dot and relative time */
+function LastUpdatedStamp({ lastFetch }: { lastFetch: number | null }) {
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  if (!lastFetch) return null;
+
+  const diffMs = now - lastFetch;
+  const diffMin = Math.floor(diffMs / 60000);
+  const isStale = diffMin > 15;
+
+  let timeAgo: string;
+  if (diffMin < 1) timeAgo = "just now";
+  else if (diffMin < 60) timeAgo = `${diffMin} min ago`;
+  else {
+    const hr = Math.floor(diffMin / 60);
+    timeAgo = hr < 24 ? `${hr}h ago` : `${Math.floor(hr / 24)}d ago`;
+  }
+
+  return (
+    <div className="flex items-center gap-1.5 font-mono text-[11px] text-ink-dim" aria-live="polite">
+      <span
+        className={`h-2 w-2 rounded-full transition-colors ${
+          isStale ? "bg-amber" : "bg-green"
+        }`}
+        aria-hidden="true"
+      />
+      <span className={isStale ? "text-amber" : "text-ink-dim"}>
+        updated {timeAgo}
+      </span>
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const [range, setRange] = useState<Range>(60);
   const [filter, setFilter] = useState<FleetFilter>("all");
-  const { data, loading, refetch } = useBackendData<DashboardData>("/api/dashboard", {
+  const [lastFetch, setLastFetch] = useState<number | null>(null);
+  const { data, loading, refetch: originalRefetch } = useBackendData<DashboardData>("/api/dashboard", {
     machines: [],
     recentReadings: [],
     flaggedReadings: [],
     fleetSnapshot: [],
+  });
+  
+  const refetch = () => {
+    setLastFetch(Date.now());
+    originalRefetch();
+  };
+
+  const { data: currentUser } = useBackendData<CurrentUserData>("/api/auth/me", {
+    profile: null,
   });
   const { machines, recentReadings, flaggedReadings, fleetSnapshot } = data;
   const machineIds = useMemo(() => machines.map((m) => m.id), [machines]);
@@ -161,6 +213,7 @@ export default function DashboardPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <LastUpdatedStamp lastFetch={lastFetch} />
           <div className="flex items-center gap-1 rounded-md border border-line bg-panel p-0.5">
             {([7, 30, 60] as Range[]).map((d) => (
               <button
