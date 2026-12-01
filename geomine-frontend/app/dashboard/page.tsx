@@ -19,6 +19,7 @@ import {
   Chip,
   Spinner,
 } from "@/app/components/geomine-theme";
+import { EmptyState } from "@/app/components/empty-state";
 import { statusFromHealth } from "@/app/components/theme-utils";
 import {
   RecommendationBanner,
@@ -309,9 +310,11 @@ export default function DashboardPage() {
                 ))}
               </div>
             ) : filteredFleet.length === 0 ? (
-              <p className="px-2 py-6 text-[13px] text-ink-faint">
-                No generators in this filter.
-              </p>
+              <EmptyState
+                icon="fleet"
+                title="No generators match this filter"
+                message="Try adjusting your filter or time range to see more generators."
+              />
             ) : (
               [...filteredFleet]
                 .sort((a, b) => (b.maintenance_priority_score ?? 0) - (a.maintenance_priority_score ?? 0))
@@ -348,7 +351,7 @@ export default function DashboardPage() {
         </section>
 
         <section className="xl:col-span-5">
-          {flaggedByMachine.length > 0 && (
+          {flaggedByMachine.length > 0 ? (
             <>
               <SectionTitle hint={`${flaggedInRange.length} flagged in last ${range}d`}>
                 Out-of-range readings
@@ -385,6 +388,12 @@ export default function DashboardPage() {
                 ))}
               </div>
             </>
+          ) : (
+            <EmptyState
+              icon="flagged"
+              title="No out-of-range readings"
+              message="All readings are within expected ranges for the selected time range."
+            />
           )}
 
           <SectionTitle hint={`${recentInRange.length} recent`}>Recent readings</SectionTitle>
@@ -396,7 +405,11 @@ export default function DashboardPage() {
                 ))}
               </div>
             ) : recentInRange.length === 0 ? (
-              <p className="px-2 py-4 text-[13px] text-ink-faint">No readings in this range.</p>
+              <EmptyState
+                icon="readings"
+                title="No readings in this range"
+                message="No readings have been logged for the selected time range. Try expanding the range or logging a new reading."
+              />
             ) : (
               recentInRange.slice(0, 15).map((r) => (
                 <ListRow key={r.id}>
