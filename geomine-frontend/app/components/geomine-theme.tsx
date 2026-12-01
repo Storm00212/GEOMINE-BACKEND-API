@@ -651,6 +651,9 @@ export function FleetRow({
   reason?: string;
 }) {
   const [deleting, setDeleting] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = React.useRef<HTMLButtonElement>(null);
+  const rowRef = React.useRef<HTMLDivElement>(null);
 
   async function handleDelete() {
     if (!window.confirm("Delete this generator?")) return;
@@ -663,55 +666,164 @@ export function FleetRow({
     }
   }
 
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
+  function toggleMenu(e: React.MouseEvent | React.FocusEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    setMenuOpen((v) => !v);
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent) {
+    if (e.key === "Escape") {
+      closeMenu();
+    }
+  }
+
+  // Close menu when clicking outside
+  React.useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        closeMenu();
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const tintClasses = {
     red: "bg-red-dim/30 border-status-red",
     amber: "bg-amber-dim/30 border-status-amber",
     undefined: "hover:bg-panel-alt/50",
   };
 
+  const logReadingHref = id ? `/entry?machine=${id}` : "/entry";
+  const reportHref = id ? `/reports?machine=${id}` : "/reports";
+
   return (
-    <Link
-      href={href}
+    <div
+      ref={rowRef}
       className={
-        "flex items-center justify-between border-b border-line-soft px-2 py-3 last:border-b-0 " +
-        (tint ? tintClasses[tint] : tintClasses.undefined)
+        "relative flex items-center justify-between border-b border-line-soft px-2 py-3 last:border-b-0 group " +
+        (tint === "red"
+          ? "bg-red-dim/30 border-status-red"
+          : tint === "amber"
+          ? "bg-amber-dim/30 border-status-amber"
+          : "hover:bg-panel-alt/50")
       }
+      onMouseEnter={() => setMenuOpen(true)}
+      onMouseLeave={() => setMenuOpen(false)}
+      onFocus={(e) => {
+        if (e.currentTarget === e.target) setMenuOpen(true);
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setTimeout(() => setMenuOpen(false), 100);
+        }
+      }}
+      onKeyDown={handleKeyDown}
     >
-      <div className="flex min-w-0 items-center gap-3">
-        <StatusDot tone={status} />
-        <div className="min-w-0">
-          <div className="truncate text-[13.5px] font-medium text-ink">{name}</div>
-          {sub && <div className="mt-0.5 truncate text-[11px] text-ink-faint">{sub}</div>}
-          {reason && <div className="mt-0.5 truncate text-[11px] text-amber">{reason}</div>}
-        </div>
-      </div>
-      <div className="flex items-center gap-5 sm:gap-7">
-        {metrics.map((m) => (
-          <div key={m.label} className="text-right">
-            <div className="font-mono text-[9.5px] uppercase tracking-[0.5px] text-ink-faint">
-              {m.label}
-            </div>
-            <div className={"font-mono text-[13px] font-semibold tabular-nums " + TONE_TEXT[m.tone ?? "neutral"]}>
-              {m.value}
-            </div>
+      <Link
+        href={href}
+        className="flex flex-1 min-w-0 items-center justify-between border-b border-line-soft px-2 py-3 last:border-b-0"
+        onMouseEnter={() => setMenuOpen(true)}
+        onFocus={() => setMenuOpen(true)}
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <StatusDot tone={status} />
+          <div className="min-w-0">
+            <div className="truncate text-[13.5px] font-medium text-ink">{name}</div>
+            {sub && <div className="mt-0.5 truncate text-[11px] text-ink-faint">{sub}</div>}
+            {reason && <div className="mt-0.5 truncate text-[11px] text-amber">{reason}</div>}
           </div>
-        ))}
-        {canDelete && onDelete && id && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              handleDelete();
-            }}
-            disabled={deleting}
-            className="rounded-md border border-line bg-red-dim px-2 py-1.5 text-[11px] font-semibold text-red hover:bg-red/10 transition disabled:opacity-50"
-            aria-label={`Delete ${name}`}
+        </div>
+        <div className="flex items-center gap-5 sm:gap-7">
+          {metrics.map((m) => (
+            <div key={m.label} className="text-right">
+              <div className="font-mono text-[9.5px] uppercase tracking-[0.5px] text-ink-faint">
+                {m.label}
+              </div>
+              <div className={"font-mono text-[13px] font-semibold tabular-nums " + TONE_TEXT[m.tone ?? "neutral"]}>
+                {m.value}
+              </div>
+            </div>
+          ))}
+          {canDelete && onDelete && id && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleDelete();
+              }}
+              disabled={deleting}
+              className="rounded-md border border-line bg-red-dim px-2 py-1.5 text-[11px] font-semibold text-red hover:bg-red/10 transition disabled:opacity-50"
+              aria-label={`Delete ${name}`}
+            >
+              {deleting ? "Deleting…" : "Delete"}
+            </button>
+          )}
+        </div>
+      </Link>
+
+      {/* Quick actions menu */}
+      <div className="relative">
+        <button
+          ref={menuRef}
+          type="button"
+          aria-label="Quick actions for generator"
+          aria-expanded={menuOpen}
+          aria-haspopup="true"
+          onClick={toggleMenu}
+          onFocus={() => setMenuOpen(true)}
+          onBlur={() => setTimeout(() => setMenuOpen(false), 100)}
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-ink-faint transition hover:border-line hover:bg-panel-alt hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-base md:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <circle cx="8" cy="3" r="1.5" fill="currentColor" />
+            <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+            <circle cx="8" cy="13" r="1.5" fill="currentColor" />
+          </svg>
+        </button>
+
+        {menuOpen && (
+          <div
+            className="absolute right-0 top-full mt-1 z-10 min-w-[160px] rounded-md border border-line bg-panel shadow-lg overflow-hidden"
+            role="menu"
           >
-            {deleting ? "Deleting…" : "Delete"}
-          </button>
+            <Link
+              href={logReadingHref}
+              role="menuitem"
+              tabIndex={-1}
+              onClick={closeMenu}
+              className="block px-3 py-2 text-[12.5px] text-ink hover:bg-panel-alt focus-visible:outline-none focus-visible:bg-panel-alt"
+            >
+              Log reading
+            </Link>
+            <Link
+              href={reportHref}
+              role="menuitem"
+              tabIndex={-1}
+              onClick={closeMenu}
+              className="block px-3 py-2 text-[12.5px] text-ink hover:bg-panel-alt focus-visible:outline-none focus-visible:bg-panel-alt"
+            >
+              Create maintenance report
+            </Link>
+            <Link
+              href={href}
+              role="menuitem"
+              tabIndex={-1}
+              onClick={closeMenu}
+              className="block px-3 py-2 text-[12.5px] text-ink hover:bg-panel-alt focus-visible:outline-none focus-visible:bg-panel-alt"
+            >
+              View history
+            </Link>
+          </div>
         )}
       </div>
-    </Link>
+    </div>
   );
 }
 
