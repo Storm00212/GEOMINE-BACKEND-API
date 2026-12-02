@@ -78,3 +78,77 @@ export function EmptyState({
     </div>
   );
 }
+
+/**
+ * ActivityTimeline — compact panel listing recent events in time order.
+ * Events: flagged readings, recent readings.
+ * Uses data already fetched by the dashboard (flaggedReadings, recentReadings).
+ * Shows times in user's locale.
+ */
+export interface ActivityEvent {
+  id: string;
+  type: "flagged_reading" | "reading";
+  timestamp: string;
+  machineName: string;
+  label: string;
+  value?: string;
+  unit?: string;
+  flagged?: boolean;
+  tone?: "green" | "amber" | "red" | "cyan" | "neutral";
+}
+
+export interface ActivityTimelineProps {
+  events: ActivityEvent[];
+  maxItems?: number;
+  className?: string;
+}
+
+export function ActivityTimeline({
+  events,
+  maxItems = 10,
+  className = "",
+}: ActivityTimelineProps) {
+  const sorted = [...events]
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .slice(0, maxItems);
+
+  if (sorted.length === 0) {
+    return (
+      <div className={"px-2 py-6 text-[13px] text-ink-faint text-center " + className}>
+        No recent activity.
+      </div>
+    );
+  }
+
+  return (
+    <div className={"space-y-3 " + className}>
+      {sorted.map((event) => {
+        const date = new Date(event.timestamp);
+        const isFlagged = event.type === "flagged_reading";
+        const tone = event.tone ?? (isFlagged ? "red" : "green");
+
+        return (
+          <div key={event.id} className="flex items-start gap-3">
+            <div className={`flex-shrink-0 w-2 h-2 mt-2.5 rounded-full bg-[rgb(var(--${tone === "red" ? "red" : tone === "amber" ? "amber" : "green"}))]`} />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-medium text-[13px] text-ink">{event.machineName}</span>
+                <span className="font-mono text-[11px] text-ink-faint">{date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })} · {date.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
+              </div>
+              <div className="mt-0.5 flex items-center gap-2 text-[12.5px] text-ink-dim">
+                <span>{event.label}</span>
+                {event.value !== undefined && (
+                  <>
+                    <span className="font-mono">{event.value}</span>
+                    {event.unit && <span className="font-mono text-[11px]">{event.unit}</span>}
+                  </>
+                )}
+                {isFlagged && <span className="rounded px-1 font-mono text-[9.5px] text-red bg-red-dim">OUT OF RANGE</span>}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

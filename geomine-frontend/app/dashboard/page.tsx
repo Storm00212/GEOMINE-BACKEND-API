@@ -19,7 +19,7 @@ import {
   Chip,
   Spinner,
 } from "@/app/components/geomine-theme";
-import { EmptyState } from "@/app/components/empty-state";
+import { EmptyState, ActivityTimeline, type ActivityEvent } from "@/app/components/empty-state";
 import { statusFromHealth } from "@/app/components/theme-utils";
 import {
   RecommendationBanner,
@@ -164,7 +164,7 @@ export default function DashboardPage() {
   }, [flaggedInRange, machines]);
 
   // Filter chips counts.
-  const filterCounts = useMemo(() => {
+const filterCounts = useMemo(() => {
     const out: Record<FleetFilter, number> = { all: fleetSnapshot.length, needs_maintenance: 0, watch: 0, healthy: 0 };
     for (const s of fleetSnapshot) {
       const r = recommendations.get(s.machine_id);
@@ -175,10 +175,47 @@ export default function DashboardPage() {
       if (r.status === "needs_maintenance") out.needs_maintenance += 1;
       else if (r.status === "watch") out.watch += 1;
       else if (r.status === "healthy") out.healthy += 1;
-      else out.watch += 1; // insufficient_data falls into watch bucket
+      else out.watch += 1;
     }
     return out;
   }, [fleetSnapshot, recommendations]);
+
+  // Build activity timeline events from flagged readings and recent readings
+  const activityEvents = useMemo((): ActivityEvent[] => {
+    const events: ActivityEvent[] = [];
+    
+    // Add flagged readings
+    flaggedInRange.forEach((r) => {
+      events.push({
+        id: `flagged-${r.id}`,
+        type: "flagged_reading",
+        timestamp: r.recorded_at,
+        machineName: r.machine_name,
+        label: `${r.label}: ${r.value} ${r.unit ?? ""}`,
+        value: r.value.toString(),
+        unit: r.unit ?? undefined,
+        flagged: true,
+        tone: "red",
+      });
+    });
+    
+    // Add recent readings (limit to avoid too many)
+    recentInRange.slice(0, 20).forEach((r) => {
+      events.push({
+        id: `reading-${r.id}`,
+        type: "reading",
+        timestamp: r.recorded_at,
+        machineName: r.machine_name,
+        label: `${r.label}: ${r.value} ${r.unit ?? ""}`,
+        value: r.value.toString(),
+        unit: r.unit ?? undefined,
+        flagged: r.flagged,
+        tone: r.flagged ? "red" : "green",
+      });
+    });
+    
+    return events;
+  }, [flaggedInRange, recentInRange]);
 
   const filteredFleet = useMemo(() => {
     if (filter === "all") return fleetSnapshot;
@@ -257,6 +294,11 @@ export default function DashboardPage() {
             Export →
           </Link>
         </div>
+      </div>
+
+      {/* Activity timeline */}
+      <div className="mb-3">
+        <ActivityTimeline events={activityEvents} maxItems={10} />
       </div>
 
       {/* Row 1: alert banner (full width) */}
