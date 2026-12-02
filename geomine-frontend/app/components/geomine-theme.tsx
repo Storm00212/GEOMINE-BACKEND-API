@@ -10,11 +10,44 @@ import {
   StatusTone,
   TONE_TEXT,
   TONE_DOT,
+  TONE_LABEL,
   statusFromHealth,
 } from "./theme-utils";
 
 export type { StatusTone } from "./theme-utils";
-export { statusFromHealth } from "./theme-utils";
+export { statusFromHealth, TONE_LABEL } from "./theme-utils";
+
+export const TONE_ICON: Record<StatusTone, React.ReactNode> = {
+  green: (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M13 4L6 11l-3-3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
+  amber: (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M8 2v8M8 12v2" strokeLinecap="round" />
+      <path d="M4 12h8" strokeLinecap="round" />
+    </svg>
+  ),
+  red: (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="8" cy="8" r="6" />
+      <path d="M8 5v4M8 11v1" strokeLinecap="round" />
+    </svg>
+  ),
+  cyan: (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="8" cy="8" r="6" />
+      <path d="M8 5v4M8 11v1" strokeLinecap="round" />
+    </svg>
+  ),
+  neutral: (
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="8" cy="8" r="6" />
+      <path d="M8 5v4M8 11v1" strokeLinecap="round" />
+    </svg>
+  ),
+};
 
 export type NavKey = "entry" | "dashboard" | "machines" | "reports";
 
@@ -299,7 +332,7 @@ export function CountUp({
     };
   }, [value, duration]);
 
-  return <span className={className}>{Math.round(display)}</span>;
+  return <span className={"tabular-nums " + className}>{Math.round(display)}</span>;
 }
 
 export function Chip({
@@ -396,7 +429,7 @@ export function StatCard({
   return (
     <div className={"rounded-lg border border-line-soft bg-panel p-4 " + className}>
       <div className="text-[11.5px] text-ink-dim">{label}</div>
-      <div className={"mt-1.5 font-mono text-2xl font-semibold " + TONE_TEXT[tone]}>
+      <div className={"mt-1.5 font-mono text-2xl font-semibold tabular-nums " + TONE_TEXT[tone]}>
         {value}
       </div>
     </div>
@@ -417,7 +450,7 @@ export function MetricTile({
   return (
     <div className="rounded-md bg-panel-alt p-3">
       <div className="text-[10.5px] leading-[1.3] text-ink-dim">{label}</div>
-      <div className={"mt-1 font-mono text-[15px] font-semibold " + TONE_TEXT[tone]}>
+      <div className={"mt-1 font-mono text-[15px] font-semibold tabular-nums " + TONE_TEXT[tone]}>
         {value}
       </div>
       {hint && <div className="mt-0.5 font-mono text-[9.5px] text-ink-faint">{hint}</div>}
@@ -489,6 +522,60 @@ export function StatusDot({ tone }: { tone: StatusTone }) {
   return <span className={TONE_DOT[tone]} />;
 }
 
+export interface StatusIndicatorProps {
+  tone: StatusTone;
+  size?: "sm" | "md" | "lg";
+  showLabel?: boolean;
+  showIcon?: boolean;
+  className?: string;
+}
+
+/**
+ * Unified status indicator with dot, label, and icon.
+ * Ensures color is never the only signal (WCAG 1.4.1).
+ */
+export function StatusIndicator({
+  tone,
+  size = "md",
+  showLabel = true,
+  showIcon = true,
+  className = "",
+}: StatusIndicatorProps) {
+  const sizeClasses = {
+    sm: "gap-1.5 text-[11px]",
+    md: "gap-2 text-[12.5px]",
+    lg: "gap-2.5 text-[13.5px]",
+  };
+  const iconSizes = {
+    sm: 10,
+    md: 12,
+    lg: 14,
+  };
+
+  return (
+    <span
+      className={
+        "inline-flex items-center font-medium " +
+        TONE_TEXT[tone] +
+        " " +
+        sizeClasses[size] +
+        " " +
+        className
+      }
+      role="status"
+      aria-label={`${TONE_LABEL[tone]} status`}
+    >
+      <span className={TONE_DOT[tone]} aria-hidden="true" />
+      {showIcon && (
+        <span className="flex-shrink-0" aria-hidden="true">
+          {TONE_ICON[tone]}
+        </span>
+      )}
+      {showLabel && <span>{TONE_LABEL[tone]}</span>}
+    </span>
+  );
+}
+
 export function Badge({
   children,
   tone = "neutral",
@@ -547,6 +634,8 @@ export function FleetRow({
   metrics,
   canDelete,
   onDelete,
+  tint,
+  reason,
 }: {
   id?: string;
   href: string;
@@ -556,8 +645,15 @@ export function FleetRow({
   metrics: { label: string; value: string | number; tone?: StatusTone }[];
   canDelete?: boolean;
   onDelete?: (id: string) => Promise<void>;
+  /** Row tint for "Act now" grouping: "red" (Act), "amber" (Watch), or undefined */
+  tint?: "red" | "amber";
+  /** Short reason text for generators needing action */
+  reason?: string;
 }) {
   const [deleting, setDeleting] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = React.useRef<HTMLButtonElement>(null);
+  const rowRef = React.useRef<HTMLDivElement>(null);
 
   async function handleDelete() {
     if (!window.confirm("Delete this generator?")) return;
@@ -570,45 +666,164 @@ export function FleetRow({
     }
   }
 
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
+  function toggleMenu(e: React.MouseEvent | React.FocusEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    setMenuOpen((v) => !v);
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent) {
+    if (e.key === "Escape") {
+      closeMenu();
+    }
+  }
+
+  // Close menu when clicking outside
+  React.useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        closeMenu();
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const tintClasses = {
+    red: "bg-red-dim/30 border-status-red",
+    amber: "bg-amber-dim/30 border-status-amber",
+    undefined: "hover:bg-panel-alt/50",
+  };
+
+  const logReadingHref = id ? `/entry?machine=${id}` : "/entry";
+  const reportHref = id ? `/reports?machine=${id}` : "/reports";
+
   return (
-    <Link
-      href={href}
-      className="flex items-center justify-between border-b border-line-soft px-2 py-3 last:border-b-0 hover:bg-panel-alt/50"
+    <div
+      ref={rowRef}
+      className={
+        "relative flex items-center justify-between border-b border-line-soft px-2 py-3 last:border-b-0 group " +
+        (tint === "red"
+          ? "bg-red-dim/30 border-status-red"
+          : tint === "amber"
+          ? "bg-amber-dim/30 border-status-amber"
+          : "hover:bg-panel-alt/50")
+      }
+      onMouseEnter={() => setMenuOpen(true)}
+      onMouseLeave={() => setMenuOpen(false)}
+      onFocus={(e) => {
+        if (e.currentTarget === e.target) setMenuOpen(true);
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setTimeout(() => setMenuOpen(false), 100);
+        }
+      }}
+      onKeyDown={handleKeyDown}
     >
-      <div className="flex min-w-0 items-center gap-3">
-        <StatusDot tone={status} />
-        <div className="min-w-0">
-          <div className="truncate text-[13.5px] font-medium text-ink">{name}</div>
-          {sub && <div className="mt-0.5 truncate text-[11px] text-ink-faint">{sub}</div>}
-        </div>
-      </div>
-      <div className="flex items-center gap-5 sm:gap-7">
-        {metrics.map((m) => (
-          <div key={m.label} className="text-right">
-            <div className="font-mono text-[9.5px] uppercase tracking-[0.5px] text-ink-faint">
-              {m.label}
-            </div>
-            <div className={"font-mono text-[13px] font-semibold " + TONE_TEXT[m.tone ?? "neutral"]}>
-              {m.value}
-            </div>
+      <Link
+        href={href}
+        className="flex flex-1 min-w-0 items-center justify-between border-b border-line-soft px-2 py-3 last:border-b-0"
+        onMouseEnter={() => setMenuOpen(true)}
+        onFocus={() => setMenuOpen(true)}
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <StatusDot tone={status} />
+          <div className="min-w-0">
+            <div className="truncate text-[13.5px] font-medium text-ink">{name}</div>
+            {sub && <div className="mt-0.5 truncate text-[11px] text-ink-faint">{sub}</div>}
+            {reason && <div className="mt-0.5 truncate text-[11px] text-amber">{reason}</div>}
           </div>
-        ))}
-        {canDelete && onDelete && id && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              handleDelete();
-            }}
-            disabled={deleting}
-            className="rounded-md border border-line bg-red-dim px-2 py-1.5 text-[11px] font-semibold text-red hover:bg-red/10 transition disabled:opacity-50"
-            aria-label={`Delete ${name}`}
+        </div>
+        <div className="flex items-center gap-5 sm:gap-7">
+          {metrics.map((m) => (
+            <div key={m.label} className="text-right">
+              <div className="font-mono text-[9.5px] uppercase tracking-[0.5px] text-ink-faint">
+                {m.label}
+              </div>
+              <div className={"font-mono text-[13px] font-semibold tabular-nums " + TONE_TEXT[m.tone ?? "neutral"]}>
+                {m.value}
+              </div>
+            </div>
+          ))}
+          {canDelete && onDelete && id && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleDelete();
+              }}
+              disabled={deleting}
+              className="rounded-md border border-line bg-red-dim px-2 py-1.5 text-[11px] font-semibold text-red hover:bg-red/10 transition disabled:opacity-50"
+              aria-label={`Delete ${name}`}
+            >
+              {deleting ? "Deleting…" : "Delete"}
+            </button>
+          )}
+        </div>
+      </Link>
+
+      {/* Quick actions menu */}
+      <div className="relative">
+        <button
+          ref={menuRef}
+          type="button"
+          aria-label="Quick actions for generator"
+          aria-expanded={menuOpen}
+          aria-haspopup="true"
+          onClick={toggleMenu}
+          onFocus={() => setMenuOpen(true)}
+          onBlur={() => setTimeout(() => setMenuOpen(false), 100)}
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-ink-faint transition hover:border-line hover:bg-panel-alt hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-base md:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <circle cx="8" cy="3" r="1.5" fill="currentColor" />
+            <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+            <circle cx="8" cy="13" r="1.5" fill="currentColor" />
+          </svg>
+        </button>
+
+        {menuOpen && (
+          <div
+            className="absolute right-0 top-full mt-1 z-10 min-w-[160px] rounded-md border border-line bg-panel shadow-lg overflow-hidden"
+            role="menu"
           >
-            {deleting ? "Deleting…" : "Delete"}
-          </button>
+            <Link
+              href={logReadingHref}
+              role="menuitem"
+              tabIndex={-1}
+              onClick={closeMenu}
+              className="block px-3 py-2 text-[12.5px] text-ink hover:bg-panel-alt focus-visible:outline-none focus-visible:bg-panel-alt"
+            >
+              Log reading
+            </Link>
+            <Link
+              href={reportHref}
+              role="menuitem"
+              tabIndex={-1}
+              onClick={closeMenu}
+              className="block px-3 py-2 text-[12.5px] text-ink hover:bg-panel-alt focus-visible:outline-none focus-visible:bg-panel-alt"
+            >
+              Create maintenance report
+            </Link>
+            <Link
+              href={href}
+              role="menuitem"
+              tabIndex={-1}
+              onClick={closeMenu}
+              className="block px-3 py-2 text-[12.5px] text-ink hover:bg-panel-alt focus-visible:outline-none focus-visible:bg-panel-alt"
+            >
+              View history
+            </Link>
+          </div>
         )}
       </div>
-    </Link>
+    </div>
   );
 }
 
@@ -712,6 +927,13 @@ export function HealthGauge({
   const c = 2 * Math.PI * r;
   const pct = value === null || value === undefined ? 0 : Math.max(0, Math.min(100, value));
   const offset = c - (pct / 100) * c;
+  const [animate, setAnimate] = useState(false);
+
+  useEffect(() => {
+    setAnimate(false);
+    // Trigger reflow to restart animation
+    requestAnimationFrame(() => setAnimate(true));
+  }, [value]);
 
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
@@ -726,12 +948,16 @@ export function HealthGauge({
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
-          strokeDashoffset={offset}
-          style={{ transition: "stroke-dashoffset 0.6s ease" }}
+          strokeDashoffset={animate ? offset : c}
+          style={{
+            transition: "stroke-dashoffset 0.6s ease-out",
+            transformOrigin: "center",
+          }}
+          className={animate ? "animate-gauge-sweep" : ""}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-mono text-[18px] font-semibold" style={{ color }}>
+        <span className="font-mono text-[18px] font-semibold tabular-nums animate-countup" style={{ color }}>
           {value === null || value === undefined ? "—" : value}
         </span>
         <span className="font-mono text-[8px] uppercase tracking-[1px] text-ink-faint">health</span>

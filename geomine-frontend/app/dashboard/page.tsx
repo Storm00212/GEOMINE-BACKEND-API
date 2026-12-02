@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useBackendData } from "@/lib/use-backend-data";
 import { useFleetRecommendations } from "@/lib/use-fleet-recommendations";
@@ -19,6 +19,7 @@ import {
   Chip,
   Spinner,
 } from "@/app/components/geomine-theme";
+import { EmptyState, ActivityTimeline, type ActivityEvent } from "@/app/components/empty-state";
 import { statusFromHealth } from "@/app/components/theme-utils";
 import {
   RecommendationBanner,
@@ -47,6 +48,10 @@ interface DashboardData {
   fleetSnapshot: GeneratorHealthSnapshot[];
 }
 
+interface CurrentUserData {
+  profile: { role: string } | null;
+}
+
 type Range = 7 | 30 | 60;
 
 function relTime(iso: string | null) {
@@ -63,14 +68,68 @@ function fmtPct(v: number | null) {
   return v === null || v === undefined ? "—" : `${v}%`;
 }
 
+/** Last updated stamp with live dot and relative time */
+function LastUpdatedStamp({ lastFetch }: { lastFetch: number | null }) {
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 10000);
+    return () => clearInterval(interval);
+  }, []);
+
+  if (!lastFetch) return null;
+
+  const diffMs = now - lastFetch;
+  const diffMin = Math.floor(diffMs / 60000);
+  const isStale = diffMin > 15;
+
+  let timeAgo: string;
+  if (diffMin < 1) timeAgo = "just now";
+  else if (diffMin < 60) timeAgo = `${diffMin} min ago`;
+  else {
+    const hr = Math.floor(diffMin / 60);
+    timeAgo = hr < 24 ? `${hr}h ago` : `${Math.floor(hr / 24)}d ago`;
+  }
+
+  return (
+    <div className="flex items-center gap-1.5 font-mono text-[11px] text-ink-dim" aria-live="polite">
+      <span
+        className={`h-2 w-2 rounded-full transition-colors ${
+          isStale ? "bg-amber" : "bg-green"
+        }`}
+        aria-hidden="true"
+      />
+      <span className={isStale ? "text-amber" : "text-ink-dim"}>
+        updated {timeAgo}
+      </span>
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   const [range, setRange] = useState<Range>(60);
   const [filter, setFilter] = useState<FleetFilter>("all");
-  const { data, loading, refetch } = useBackendData<DashboardData>("/api/dashboard", {
+  const [lastFetch, setLastFetch] = useState<number | null>(null);
+  const [rangeKey, setRangeKey] = useState(0);
+  const { data, loading, refetch: originalRefetch } = useBackendData<DashboardData>("/api/dashboard", {
     machines: [],
     recentReadings: [],
     flaggedReadings: [],
     fleetSnapshot: [],
+  });
+  
+  const refetch = () => {
+    setLastFetch(Date.now());
+    originalRefetch();
+  };
+
+  const handleRangeChange = (d: Range) => {
+    setRange(d);
+    setRangeKey((k) => k + 1);
+  };
+
+  const { data: currentUser } = useBackendData<CurrentUserData>("/api/auth/me", {
+    profile: null,
   });
   const { machines, recentReadings, flaggedReadings, fleetSnapshot } = data;
   const machineIds = useMemo(() => machines.map((m) => m.id), [machines]);
@@ -105,7 +164,7 @@ export default function DashboardPage() {
   }, [flaggedInRange, machines]);
 
   // Filter chips counts.
-  const filterCounts = useMemo(() => {
+const filterCounts = useMemo(() => {
     const out: Record<FleetFilter, number> = { all: fleetSnapshot.length, needs_maintenance: 0, watch: 0, healthy: 0 };
     for (const s of fleetSnapshot) {
       const r = recommendations.get(s.machine_id);
@@ -116,10 +175,47 @@ export default function DashboardPage() {
       if (r.status === "needs_maintenance") out.needs_maintenance += 1;
       else if (r.status === "watch") out.watch += 1;
       else if (r.status === "healthy") out.healthy += 1;
-      else out.watch += 1; // insufficient_data falls into watch bucket
+      else out.watch += 1;
     }
     return out;
   }, [fleetSnapshot, recommendations]);
+
+  // Build activity timeline events from flagged readings and recent readings
+  const activityEvents = useMemo((): ActivityEvent[] => {
+    const events: ActivityEvent[] = [];
+    
+    // Add flagged readings
+    flaggedInRange.forEach((r) => {
+      events.push({
+        id: `flagged-${r.id}`,
+        type: "flagged_reading",
+        timestamp: r.recorded_at,
+        machineName: r.machine_name,
+        label: `${r.label}: ${r.value} ${r.unit ?? ""}`,
+        value: r.value.toString(),
+        unit: r.unit ?? undefined,
+        flagged: true,
+        tone: "red",
+      });
+    });
+    
+    // Add recent readings (limit to avoid too many)
+    recentInRange.slice(0, 20).forEach((r) => {
+      events.push({
+        id: `reading-${r.id}`,
+        type: "reading",
+        timestamp: r.recorded_at,
+        machineName: r.machine_name,
+        label: `${r.label}: ${r.value} ${r.unit ?? ""}`,
+        value: r.value.toString(),
+        unit: r.unit ?? undefined,
+        flagged: r.flagged,
+        tone: r.flagged ? "red" : "green",
+      });
+    });
+    
+    return events;
+  }, [flaggedInRange, recentInRange]);
 
   const filteredFleet = useMemo(() => {
     if (filter === "all") return fleetSnapshot;
@@ -161,12 +257,13 @@ export default function DashboardPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <LastUpdatedStamp lastFetch={lastFetch} />
           <div className="flex items-center gap-1 rounded-md border border-line bg-panel p-0.5">
             {([7, 30, 60] as Range[]).map((d) => (
               <button
                 key={d}
                 type="button"
-                onClick={() => setRange(d)}
+                onClick={() => handleRangeChange(d)}
                 className={
                   "rounded-[5px] px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.5px] transition " +
                   (range === d
@@ -197,6 +294,11 @@ export default function DashboardPage() {
             Export →
           </Link>
         </div>
+      </div>
+
+      {/* Activity timeline */}
+      <div className="mb-3">
+        <ActivityTimeline events={activityEvents} maxItems={10} />
       </div>
 
       {/* Row 1: alert banner (full width) */}
@@ -248,7 +350,7 @@ export default function DashboardPage() {
         <section className="xl:col-span-7">
           <DividerLabel>Generator health · sorted by maintenance priority</DividerLabel>
           <FleetFilterChips value={filter} onChange={setFilter} counts={filterCounts} />
-          <Card className="max-h-[340px] overflow-y-auto !py-1">
+          <Card key={rangeKey} className="max-h-[340px] overflow-y-auto !py-1">
             {loading && fleetSnapshot.length === 0 ? (
               <div className="space-y-2 py-3">
                 {[0, 1, 2, 3].map((i) => (
@@ -256,9 +358,11 @@ export default function DashboardPage() {
                 ))}
               </div>
             ) : filteredFleet.length === 0 ? (
-              <p className="px-2 py-6 text-[13px] text-ink-faint">
-                No generators in this filter.
-              </p>
+              <EmptyState
+                icon="fleet"
+                title="No generators match this filter"
+                message="Try adjusting your filter or time range to see more generators."
+              />
             ) : (
               [...filteredFleet]
                 .sort((a, b) => (b.maintenance_priority_score ?? 0) - (a.maintenance_priority_score ?? 0))
@@ -266,6 +370,9 @@ export default function DashboardPage() {
                   const status = statusFromHealth(s.health_index);
                   const loc = machines.find((m) => m.id === s.machine_id)?.location;
                   const r = recommendations.get(s.machine_id);
+                  const recStatus = r?.status ?? "insufficient_data";
+                  const tint = recStatus === "needs_maintenance" ? "red" : recStatus === "watch" ? "amber" : undefined;
+                  const reason = r?.reasons?.[0];
                   return (
                     <FleetRow
                       key={s.machine_id}
@@ -273,6 +380,8 @@ export default function DashboardPage() {
                       name={s.name}
                       sub={`${loc ?? "Site"} — ${relTime(s.last_reading_at)}${r && r.status !== "healthy" ? ` · ${r.status.replace("_", " ")}` : ""}`}
                       status={status}
+                      tint={tint}
+                      reason={reason}
                       metrics={[
                         { label: "LOADING", value: fmtPct(s.loading_pct) },
                         {
@@ -290,7 +399,7 @@ export default function DashboardPage() {
         </section>
 
         <section className="xl:col-span-5">
-          {flaggedByMachine.length > 0 && (
+          {flaggedByMachine.length > 0 ? (
             <>
               <SectionTitle hint={`${flaggedInRange.length} flagged in last ${range}d`}>
                 Out-of-range readings
@@ -327,10 +436,16 @@ export default function DashboardPage() {
                 ))}
               </div>
             </>
+          ) : (
+            <EmptyState
+              icon="flagged"
+              title="No out-of-range readings"
+              message="All readings are within expected ranges for the selected time range."
+            />
           )}
 
           <SectionTitle hint={`${recentInRange.length} recent`}>Recent readings</SectionTitle>
-          <Card className={"overflow-y-auto !py-1 " + (flaggedByMachine.length > 0 ? "max-h-[200px]" : "max-h-[340px]")}>
+          <Card key={rangeKey} className={"overflow-y-auto !py-1 " + (flaggedByMachine.length > 0 ? "max-h-[200px]" : "max-h-[340px]")}>
             {loading ? (
               <div className="space-y-2 py-3">
                 {[0, 1, 2, 3, 4].map((i) => (
@@ -338,7 +453,11 @@ export default function DashboardPage() {
                 ))}
               </div>
             ) : recentInRange.length === 0 ? (
-              <p className="px-2 py-4 text-[13px] text-ink-faint">No readings in this range.</p>
+              <EmptyState
+                icon="readings"
+                title="No readings in this range"
+                message="No readings have been logged for the selected time range. Try expanding the range or logging a new reading."
+              />
             ) : (
               recentInRange.slice(0, 15).map((r) => (
                 <ListRow key={r.id}>
