@@ -313,3 +313,122 @@ body {
     text-decoration: none !important;
   }
 }
+
+/* ============================================================
+   PROPORTIONAL LAYOUT UTILITIES
+   Components maintain proportional sizing across screen sizes
+   ============================================================ */
+
+/* Proportional container - scales with viewport width */
+.proportional-container {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* Proportional grid - columns maintain ratio across breakpoints */
+.proportional-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(12, 1fr);
+}
+
+/* Proportional heights - scale with viewport height */
+.proportional-h-25 { height: 25vh; }
+.proportional-h-30 { height: 30vh; }
+.proportional-h-35 { height: 35vh; }
+.proportional-h-40 { height: 40vh; }
+.proportional-h-45 { height: 45vh; }
+.proportional-h-50 { height: 50vh; }
+.proportional-h-60 { height: 60vh; }
+.proportional-h-70 { height: 70vh; }
+
+/* Min/max heights that scale */
+.proportional-min-h-25 { min-height: 25vh; }
+.proportional-min-h-30 { min-height: 30vh; }
+.proportional-min-h-35 { min-height: 35vh; }
+.proportional-min-h-40 { min-height: 40vh; }
+.proportional-min-h-50 { min-height: 50vh; }
+
+/* Proportional max heights */
+.proportional-max-h-25 { max-height: 25vh; }
+.proportional-max-h-30 { max-height: 30vh; }
+.proportional-max-h-35 { max-height: 35vh; }
+.proportional-max-h-40 { max-height: 40vh; }
+.proportional-max-h-50 { max-height: 50vh; }
+
+/* Proportional widths for side-by-side panels */
+.proportional-w-30 { width: 30%; }
+.proportional-w-35 { width: 35%; }
+.proportional-w-40 { width: 40%; }
+.proportional-w-45 { width: 45%; }
+.proportional-w-50 { width: 50%; }
+.proportional-w-55 { width: 55%; }
+.proportional-w-60 { width: 60%; }
+.proportional-w-65 { width: 65%; }
+.proportional-w-70 { width: 70%; }
+
+/* Responsive proportional grid - maintains 58/42 ratio (7/5 of 12 cols) */
+@media (min-width: 1280px) {
+  .proportional-grid-xl {
+    display: grid;
+    grid-template-columns: 58.33% 41.67%; /* 7/12 and 5/12 of 12 cols */
+    gap: 1rem;
+  }
+}
+
+/* Container query for proportional card grids */
+.proportional-card-grid {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+@container (min-width: 600px) {
+  .proportional-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@container (min-width: 900px) {
+  .proportional-card-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@container (min-width: 1200px) {
+  .proportional-card-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Proportional flex for side-by-side panels */
+.proportional-flex-panel {
+  display: flex;
+  gap: 1rem;
+}
+
+.proportional-flex-panel > *:first-child {
+  flex: 0 0 58.33%; /* 7/12 */
+}
+
+.proportional-flex-panel > *:last-child {
+  flex: 0 0 41.67%; /* 5/12 */
+}
+
+/* Main content proportional width */
+.main-content-proportional {
+  width: 100%;
+  max-width: 1400px; /* Increased from 900px for larger screens */
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* For wide pages */
+.main-content-wide-proportional {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 2rem;
+}

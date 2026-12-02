@@ -336,21 +336,21 @@ const filterCounts = useMemo(() => {
       </div>
 
       {/* Row 3: per-generator loading gauges (left) + bearing temperature (right) */}
-      <div className="mb-3 grid grid-cols-1 gap-3 xl:grid-cols-12">
-        <div className="xl:col-span-7 [&>*]:mb-0 [&>div]:h-full">
+      <div className="mb-3 proportional-flex-panel">
+        <div className="[&>*]:mb-0 [&>div]:h-full proportional-min-h-35">
           <LoadingGauges fleet={fleetSnapshot} loading={loading} />
         </div>
-        <div className="xl:col-span-5 [&>*]:mb-0 [&>*]:h-full">
+        <div className="[&>*]:mb-0 [&>*]:h-full proportional-min-h-35">
           <BearingTempStrip fleet={fleetSnapshot} loading={loading} />
         </div>
       </div>
 
       {/* Row 4: generator health list (left) + readings (right). Long lists scroll inside their own panel. */}
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
-        <section className="xl:col-span-7">
+      <div className="proportional-flex-panel">
+        <section className="proportional-min-h-50">
           <DividerLabel>Generator health · sorted by maintenance priority</DividerLabel>
           <FleetFilterChips value={filter} onChange={setFilter} counts={filterCounts} />
-          <Card key={rangeKey} className="max-h-[340px] overflow-y-auto !py-1">
+          <Card key={rangeKey} className="proportional-max-h-50 overflow-y-auto !py-1">
             {loading && fleetSnapshot.length === 0 ? (
               <div className="space-y-2 py-3">
                 {[0, 1, 2, 3].map((i) => (
@@ -399,13 +399,13 @@ const filterCounts = useMemo(() => {
           </Card>
         </section>
 
-        <section className="xl:col-span-5">
+        <section className="proportional-min-h-50">
           {flaggedByMachine.length > 0 ? (
             <>
               <SectionTitle hint={`${flaggedInRange.length} flagged in last ${range}d`}>
                 Out-of-range readings
               </SectionTitle>
-              <div className="mb-3 max-h-[170px] space-y-3 overflow-y-auto">
+              <div className="proportional-max-h-25 overflow-y-auto space-y-3">
                 {flaggedByMachine.map(([machineId, group]) => (
                   <Card key={machineId} tint="red" className="!p-0">
                     <Link
@@ -446,7 +446,7 @@ const filterCounts = useMemo(() => {
           )}
 
           <SectionTitle hint={`${recentInRange.length} recent`}>Recent readings</SectionTitle>
-          <Card key={rangeKey} className={"overflow-y-auto !py-1 " + (flaggedByMachine.length > 0 ? "max-h-[200px]" : "max-h-[340px]")}>
+          <Card key={rangeKey} className="proportional-max-h-35 overflow-y-auto !py-1">
             {loading ? (
               <div className="space-y-2 py-3">
                 {[0, 1, 2, 3, 4].map((i) => (
