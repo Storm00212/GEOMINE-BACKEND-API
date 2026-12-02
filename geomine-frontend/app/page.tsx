@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { getAccessToken } from "@/lib/auth/token-storage";
 import { StatCard } from "@/app/components/geomine-theme";
 import { ThemeToggle } from "@/app/components/theme-provider";
+import { InstallPWAButton } from "@/app/components/install-pwa-button";
 
 export default function Home() {
   const router = useRouter();
@@ -23,9 +24,10 @@ export default function Home() {
     return (
       <div className="min-h-screen bg-base">
         <div className="mx-auto max-w-6xl px-4 py-10 md:py-16">
-          <div className="mb-4 flex justify-end">
-            <ThemeToggle />
-          </div>
+            <div className="mb-4 flex justify-end items-center gap-3">
+              <InstallPWAButton variant="secondary" />
+              <ThemeToggle />
+            </div>
 
           <div className="relative overflow-hidden rounded-2xl border border-line-soft bg-panel">
             <div className="pointer-events-none absolute inset-0 opacity-70">
