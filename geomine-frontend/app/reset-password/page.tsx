@@ -13,7 +13,7 @@ export default function ResetPasswordPage() {
         <p>
           Geomine accounts are created and managed by your site administrator.
           If you have forgotten your password, ask the administrator to invite
-          you again — they will generate a new temporary password you can use
+          you again - they will generate a new temporary password you can use
           to sign in and change it.
         </p>
         <p className="text-ink-faint">

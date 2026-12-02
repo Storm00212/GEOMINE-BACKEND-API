@@ -23,19 +23,19 @@ const copy = {
     step: "Step",
     of: "of",
     question: "What are you stuck on?",
-    placeholder: "Ask about readings, generators, reports, roles…",
+    placeholder: "Ask about readings, generators, reports, roles...",
     send: "Send",
-    thinking: "Thinking…",
+    thinking: "Thinking...",
     greeting: `Hi. I can walk you through every part of Geomine PMS: signing up, logging readings, the fleet dashboard, generators, reports, admin invites, deleting readings and generators, user roles and permissions, and how the software works underneath. Pick the walkthrough or type a question.`,
     unavailable: "I couldn't reach the guide right now. Please try again.",
     steps: [
       {
-        title: "Home — create or sign in to an account",
+        title: "Home - create or sign in to an account",
         detail: "From the landing page you can sign in with an existing account or create a new one. During sign-up you choose your role: Miner (logs readings) or Admin (full fleet and user management). IT accounts are created by an administrator via the Invite user page.",
         href: "/",
       },
       {
-        title: "Sign up — self-register as Miner or Admin",
+        title: "Sign up - self-register as Miner or Admin",
         detail: "On the sign-up form enter your work email, a password of at least 8 characters, confirm it, then pick your role. The backend validates the role on the server so a Miner account cannot escalate itself to Admin. You are logged in automatically after sign-up.",
         href: "/login?mode=signup",
       },
@@ -50,17 +50,17 @@ const copy = {
         href: "/entry",
       },
       {
-        title: "Reading history — your logged entries",
+        title: "Reading history - your logged entries",
         detail: "Lists the last readings you submitted, with machine name, parameter, value, unit, and time. Readings outside the expected range are marked OUT OF RANGE. Administrators see a Delete button on each reading to remove incorrect or false entries; Miners cannot delete readings.",
         href: "/entry/history",
       },
       {
-        title: "Fleet overview — dashboard",
+        title: "Fleet overview - dashboard",
         detail: "Shows all generators sorted by maintenance priority, with health index, loading percentage, and priority score. Use the 7 / 30 / 60 day range buttons and the All / Needs maintenance / Watch / Healthy filter chips. Flagged readings are grouped below by machine. Click Export to download a CSV report.",
         href: "/dashboard",
       },
       {
-        title: "Generators — fleet list",
+        title: "Generators - fleet list",
         detail: "Lists every registered generator with its location, status, loading, health, and priority. Administrators see an Add generator button and a Delete button on each generator row. Only administrators can add or delete generators.",
         href: "/machines",
       },
@@ -85,7 +85,7 @@ const copy = {
         href: "/machines",
       },
       {
-        title: "Reports — export readings to CSV",
+        title: "Reports - export readings to CSV",
         detail: "Choose a generator (or all), set an optional from/to date range, and download a CSV file of logged readings. The download carries your JWT bearer token so the backend authenticates the export request.",
         href: "/reports",
       },
@@ -101,7 +101,7 @@ const copy = {
       },
       {
         title: "Password reset (administrator-assisted)",
-        detail: "Self-service password reset is not available. If you forget your password, ask an administrator to invite you again — they generate a new temporary password you can use to sign in.",
+        detail: "Self-service password reset is not available. If you forget your password, ask an administrator to invite you again - they generate a new temporary password you can use to sign in.",
         href: "/reset-password",
       },
       {
@@ -125,19 +125,19 @@ const copy = {
     step: "Hatua",
     of: "kati ya",
     question: "Umekwama wapi?",
-    placeholder: "Uliza kuhusu vipimo, jenereta, ripoti, majukumu…",
+    placeholder: "Uliza kuhusu vipimo, jenereta, ripoti, majukumu...",
     send: "Tuma",
-    thinking: "Inatafuta…",
+    thinking: "Inatafuta...",
     greeting: `Hujambo. Naweza kuwafanyia mwongozo kila sehemu ya Geomine PMS: kujiandikisha, kutuma vipimo, dashibodi ya mtambo, jenereta, ripoti, kuwalika watumiaji, kufuta vipimo na jenereta, majukumu na ruhusa, na jinsi programu inavyofanya kazi ndani. Chagua mwongozo au uliza swali.`,
     unavailable: "Sikuweza kuwasiliana na mwongozo. Tafadhali jaribu tena.",
     steps: [
       {
-        title: "Nyumbani — jiandikishe au uingizwe",
+        title: "Nyumbani - jiandikishe au uingizwe",
         detail: "Kwenye ukurasa wa msingi unaweza kuingia na akaunti iliyopangwa au kujenga akaunti mpya. Wakati wa kujiandikisha una chagua jukumu lako: Wachimbaji (hurekodi vipimo) au Msimamizi (usimamizi wa kila kitu ya mtambo na waowala). Akaunti ya IT hufanywa na msimamizi kutoka ukurasa wa Kuwaachia Mwenza.",
         href: "/",
       },
       {
-        title: "Kujiandikisha — usajiri binafsi kama Mchimbaji au Msimamizi",
+        title: "Kujiandikisha - usajiri binafsi kama Mchimbaji au Msimamizi",
         detail: "Kwenye fomu ya kujiandikisha weza barua pepe yako ya kazi, nenosiri siri ya tamthili ya 8 au zaidi, thinishisha, kisha chagua jukumu. Nyakati inategemea jukumu kwenye seversi hivyo akaunti ya Mchimbaji haliwezi kuendesha kuwa Msimamizi. Unaingizwa automatic baada ya kujiandikisha.",
         href: "/login?mode=signup",
       },
@@ -152,17 +152,17 @@ const copy = {
         href: "/entry",
       },
       {
-        title: "Historia ya vipimo — vipimo vyaliyotumwa",
+        title: "Historia ya vipimo - vipimo vyaliyotumwa",
         detail: "Wacha vipimo vya hivi karibuni uliyotuma, na jina la mtambo, sehemu, thamani, kazi, na muda. Kipimo cha nje ya kipengele cha kuangaliwa hushambuliwa OUT OF RANGE. Wasimamizi wanaonewa Delete kwenye kila kipimo kuondoa vipimo si sahihi au vya uongo. Wachimbaji hawiwezi kuondoa vipimo.",
         href: "/entry/history",
       },
       {
-        title: "Muhtasari wa mtambo — dashibodi",
+        title: "Muhtasari wa mtambo - dashibodi",
         detail: "Wacha jenereta zote zilizosajiliwa kwenye usawa wa ubunifu, na indexi ya afya, asilimia ya kuweka, na nambari ya ubunifu. Tumia viambatishi vya siku 7 / 30 / 60 na vipande vya All / Needs maintenance / Watch / Healthy. Kipimo chafu vikangwa kwenye mtambo hivi karibuni. Bonyeza Export ku download faili CSV.",
         href: "/dashboard",
       },
       {
-        title: "Jenereta — orodha ya mtambo",
+        title: "Jenereta - orodha ya mtambo",
         detail: "Wacha jenereta zote zilizosajiliwa na eneo, hali, kuweka, afya, na nambari ya ubunifu. Wasimamizi wanaonewa Add generator na Delete kwenye kila sehemu. Wasimamizi pekee wanaweza kuongeza au kuondoa jenereta.",
         href: "/machines",
       },
@@ -187,7 +187,7 @@ const copy = {
         href: "/machines",
       },
       {
-        title: "Ripoti — download vipimo kama CSV",
+        title: "Ripoti - download vipimo kama CSV",
         detail: "Chagua jenereta (au zote), weka tovuti ya tarehe ya kuanza / kuisha, na download faili ya CSV ya vipimo zilizopangwa. Download inatuma token yako ya JWT kuangalia ombi ya kuagiza kutoka nyakati.",
         href: "/reports",
       },
@@ -203,7 +203,7 @@ const copy = {
       },
       {
         title: "Mwongezo wa nenosiri (msimamizi-osaidi)",
-        detail: "Kuweka nenosiri tena binafsi hapatikani. Ukiolewa nenosiri yako,eleza msimamizi kuwalia tena — watazoa nenosiri siri mpya unaweza kutumia kuingia.",
+        detail: "Kuweka nenosiri tena binafsi hapatikani. Ukiolewa nenosiri yako,eleza msimamizi kuwalia tena - watazoa nenosiri siri mpya unaweza kutumia kuingia.",
         href: "/reset-password",
       },
       {

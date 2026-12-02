@@ -3,7 +3,7 @@
 import React from "react";
 
 /**
- * EmptyState — friendly empty state with icon and message.
+ * EmptyState - friendly empty state with icon and message.
  * Used for lists with no data (flagged readings, recent readings, filtered fleet).
  */
 export interface EmptyStateProps {
@@ -80,7 +80,7 @@ export function EmptyState({
 }
 
 /**
- * ActivityTimeline — compact panel listing recent events in time order.
+ * ActivityTimeline - compact panel listing recent events in time order.
  * Events: flagged readings, recent readings.
  * Uses data already fetched by the dashboard (flaggedReadings, recentReadings).
  * Shows times in user's locale.

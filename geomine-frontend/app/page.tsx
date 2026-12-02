@@ -56,9 +56,9 @@ export default function Home() {
                   </p>
 
                   <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <StatCard label="Generators" value="—" />
-                    <StatCard label="Readings (recent)" value="—" />
-                    <StatCard label="Flagged" value="—" tone="amber" />
+                    <StatCard label="Generators" value="-" />
+                    <StatCard label="Readings (recent)" value="-" />
+                    <StatCard label="Flagged" value="-" tone="amber" />
                   </div>
 
                   <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -175,7 +175,7 @@ export default function Home() {
                   </svg>
                   <h3 className="text-[15px] font-semibold text-ink">Health at a glance</h3>
                   <p className="mt-1 text-[13px] leading-relaxed text-ink-dim">
-                    Fleet dashboard with health index, loading gauges, bearing temps and priority scores — all sortable and filterable.
+                    Fleet dashboard with health index, loading gauges, bearing temps and priority scores - all sortable and filterable.
                   </p>
                 </div>
                 <div className="rounded-xl border border-line-soft bg-panel-alt p-5">

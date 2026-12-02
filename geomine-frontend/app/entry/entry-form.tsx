@@ -67,10 +67,10 @@ export default function EntryForm({
             value={machineId}
             onChange={(e) => setMachineId(e.target.value)}
           >
-            <option value="">Select a generator…</option>
+            <option value="">Select a generator...</option>
             {machines.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name} {m.location ? `— ${m.location}` : ""}
+                {m.name} {m.location ? `- ${m.location}` : ""}
               </option>
             ))}
           </SelectInput>
@@ -79,7 +79,7 @@ export default function EntryForm({
         <Field
           label="Reading time"
           htmlFor="recordedAt"
-          hint="Defaults to now — change this if you're logging an earlier shift."
+            hint="Defaults to now - change this if you're logging an earlier shift."
         >
           <TextInput
             id="recordedAt"
@@ -105,7 +105,7 @@ export default function EntryForm({
                   step="any"
                   value={values[p.id] ?? ""}
                   onChange={(e) => setValues((v) => ({ ...v, [p.id]: e.target.value }))}
-                  placeholder="—"
+                  placeholder="-"
                 />
                 {p.unit && (
                   <span className="w-10 shrink-0 font-mono text-[11px] text-ink-faint">
@@ -118,7 +118,7 @@ export default function EntryForm({
         </div>
 
         <Button type="submit" disabled={status === "saving"}>
-          {status === "saving" ? "Saving…" : "Submit reading"}
+          {status === "saving" ? "Saving..." : "Submit reading"}
         </Button>
 
         {status === "saved" && (

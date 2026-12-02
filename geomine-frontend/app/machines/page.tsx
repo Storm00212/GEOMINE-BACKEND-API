@@ -37,7 +37,7 @@ export default function MachinesPage() {
   if (loading) {
     return (
       <AppShell active="machines">
-        <p className="px-2 py-6 text-[13px] text-ink-faint">Loading…</p>
+        <p className="px-2 py-6 text-[13px] text-ink-faint">Loading...</p>
       </AppShell>
     );
   }

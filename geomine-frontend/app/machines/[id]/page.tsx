@@ -81,7 +81,7 @@ export default function MachinePage({ params }: { params: { id: string } }) {
   if (loading) {
     return (
       <AppShell active="machines">
-        <p className="px-2 py-6 text-[13px] text-ink-faint">Loading…</p>
+        <p className="px-2 py-6 text-[13px] text-ink-faint">Loading...</p>
       </AppShell>
     );
   }
@@ -93,7 +93,7 @@ export default function MachinePage({ params }: { params: { id: string } }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-[19px] font-semibold">{machine?.name ?? "Generator"}</h1>
-          <p className="mt-1 text-[13px] text-ink-dim">{machine?.location ?? "—"}</p>
+          <p className="mt-1 text-[13px] text-ink-dim">{machine?.location ?? "-"}</p>
         </div>
         {snapshot && (
           <div className="flex items-center gap-3 rounded-lg border border-line-soft bg-panel px-4 py-2">
@@ -103,10 +103,10 @@ export default function MachinePage({ params }: { params: { id: string } }) {
                 loading
               </div>
               <div className="font-mono text-[15px] font-semibold text-cyan">
-                {snapshot.loading_pct ?? "—"}%
+                {snapshot.loading_pct ?? "-"}%
               </div>
               <div className="mt-1 font-mono text-[9.5px] text-ink-faint">
-                priority {snapshot.maintenance_priority_score ?? "—"}
+                priority {snapshot.maintenance_priority_score ?? "-"}
               </div>
             </div>
           </div>
@@ -124,7 +124,7 @@ export default function MachinePage({ params }: { params: { id: string } }) {
                 {openFaults.map((f) => (
                   <li key={f.id}>
                     {f.code}
-                    {f.description ? ` — ${f.description}` : ""}{" "}
+                    {f.description ? ` - ${f.description}` : ""}{" "}
                     <span className="font-mono text-[11px] text-red/60">
                       ({new Date(f.recorded_at).toLocaleDateString()})
                     </span>

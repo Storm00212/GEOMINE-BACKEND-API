@@ -69,7 +69,7 @@ export function RecommendationBanner({
             {machine.name}
           </span>
           <span className="font-mono text-[10px] uppercase tracking-[1px] text-ink-faint">
-            {machine.location ?? "—"}
+            {machine.location ?? "-"}
           </span>
           <span
             className={
@@ -107,7 +107,7 @@ export function RecommendationBanner({
             : "border-amber/60 text-amber hover:bg-amber/10")
         }
       >
-        view details →
+        view details &gt;
       </a>
     </div>
   );
@@ -169,10 +169,10 @@ export function LoadingGauges({
             </div>
             <div className="mt-1 flex items-baseline justify-between">
               <span className={"font-mono text-[20px] font-semibold tabular-nums " + toneText}>
-                {loadingPct === null || loadingPct === undefined ? "—" : `${loadingPct}%`}
+                {loadingPct === null || loadingPct === undefined ? "-" : `${loadingPct}%`}
               </span>
               <span className="font-mono text-[10px] text-ink-faint">
-                {s.latest_current ?? "—"} A
+                {s.latest_current ?? "-"} A
               </span>
             </div>
           </Card>
@@ -247,7 +247,7 @@ export function BearingTempStrip({
                 />
               </div>
               <div className={"w-[58px] shrink-0 text-right font-mono text-[12px] tabular-nums " + text}>
-                {t === null || t === undefined ? "—" : `${t.toFixed(1)}°C`}
+                {t === null || t === undefined ? "-" : `${t.toFixed(1)}°C`}
               </div>
             </div>
           );
@@ -335,7 +335,7 @@ export function HealthSparklineStrip({
                 {s.name}
               </div>
               <div className={"font-mono text-[18px] font-semibold tabular-nums " + tone}>
-                {s.health_index === null || s.health_index === undefined ? "—" : Math.round(s.health_index)}
+                {s.health_index === null || s.health_index === undefined ? "-" : Math.round(s.health_index)}
               </div>
             </div>
             <div className="mt-1 font-mono text-[9.5px] uppercase tracking-[1px] text-ink-faint">
