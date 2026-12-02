@@ -20,6 +20,7 @@ import {
   Spinner,
 } from "@/app/components/geomine-theme";
 import { EmptyState, ActivityTimeline, type ActivityEvent } from "@/app/components/empty-state";
+import { InstallPWAButton } from "@/app/components/install-pwa-button";
 import { statusFromHealth } from "@/app/components/theme-utils";
 import {
   RecommendationBanner,
@@ -293,6 +294,7 @@ const filterCounts = useMemo(() => {
           <Link href="/reports" className="text-[12.5px] text-cyan hover:underline">
             Export &gt;
           </Link>
+          <InstallPWAButton variant="secondary" />
         </div>
       </div>
 
