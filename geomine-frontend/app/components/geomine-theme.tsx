@@ -134,10 +134,10 @@ export function AppShell({
       {/* Main content - scrolls independently of the fixed sidebar */}
       <main
         className={
-          "min-h-screen px-4 pb-16 pt-20 md:ml-[220px] md:pb-10 " +
+          "min-h-screen pb-16 pt-20 md:ml-[220px] md:pb-10 " +
           (wide
-            ? "md:max-w-none md:px-6 md:py-5 xl:px-8"
-            : "md:max-w-[900px] md:px-10 md:py-8")
+            ? "main-content-wide-proportional"
+            : "main-content-proportional")
         }
       >
         {children}
