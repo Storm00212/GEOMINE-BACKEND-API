@@ -376,6 +376,7 @@ const filterCounts = useMemo(() => {
                   return (
                     <FleetRow
                       key={s.machine_id}
+                      id={s.machine_id}
                       href={`/machines/${s.machine_id}`}
                       name={s.name}
                       sub={`${loc ?? "Site"} - ${relTime(s.last_reading_at)}${r && r.status !== "healthy" ? ` - ${r.status.replace("_", " ")}` : ""}`}
