@@ -70,7 +70,7 @@ export default function InviteUserPage() {
           </Field>
 
           <Button type="submit" disabled={status === "sending"}>
-            {status === "sending" ? "Sending invite…" : "Send invite"}
+            {status === "sending" ? "Sending invite..." : "Send invite"}
           </Button>
 
           {status === "sent" && <AuthMessage status="success" message="Invite sent." />}

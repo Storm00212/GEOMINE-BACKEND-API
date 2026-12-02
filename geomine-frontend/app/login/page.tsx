@@ -40,7 +40,7 @@ const initialState: AuthFormState = {
 };
 
 function isLikelyEmail(s: string): boolean {
-  // Light-weight format check — same as <input type="email"> but client-side
+  // Light-weight format check - same as <input type="email"> but client-side
   // so we can show the message under the field without waiting for submit.
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 }
@@ -137,7 +137,7 @@ export default function LoginPage() {
         onClick={() => resetForMode(isSignup ? "login" : "signup")}
         className="mb-5 self-start font-mono text-[11px] tracking-[0.5px] text-ink-faint transition hover:text-cyan"
       >
-        {isSignup ? "← ALREADY HAVE AN ACCOUNT? SIGN IN" : "← NEED AN ACCOUNT? SIGN UP"}
+        {isSignup ? "< ALREADY HAVE AN ACCOUNT? SIGN IN" : "< NEED AN ACCOUNT? SIGN UP"}
       </button>
 
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -222,8 +222,8 @@ export default function LoginPage() {
               onChange={(e) => set("role", (e.target.value as "miner" | "admin"))}
               className="w-full rounded-md border border-line bg-base px-3 py-2 text-[13px] font-medium text-ink focus:outline-none focus:ring-1 focus:ring-cyan"
             >
-              <option value="miner">Miner — log readings and submit events</option>
-              <option value="admin">Admin — full fleet and user management</option>
+            <option value="miner">Miner - log readings and submit events</option>
+            <option value="admin">Admin - full fleet and user management</option>
             </select>
           </Field>
         )}
@@ -240,13 +240,13 @@ export default function LoginPage() {
         <Button type="submit" disabled={submitting}>
           <span className="inline-flex items-center justify-center gap-2">
             {submitting && <Spinner size={14} />}
-            {submitting
-              ? isSignup
-                ? "Creating account…"
-                : "Signing in…"
-              : isSignup
-                ? "Sign up"
-                : "Sign in"}
+              {submitting
+                ? isSignup
+                  ? "Creating account..."
+                  : "Signing in..."
+                : isSignup
+                  ? "Sign up"
+                  : "Sign in"}
           </span>
         </Button>
 

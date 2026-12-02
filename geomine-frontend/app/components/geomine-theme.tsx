@@ -131,7 +131,7 @@ export function AppShell({
         </nav>
       )}
 
-      {/* Main content — scrolls independently of the fixed sidebar */}
+      {/* Main content - scrolls independently of the fixed sidebar */}
       <main
         className={
           "min-h-screen px-4 pb-16 pt-20 md:ml-[220px] md:pb-10 " +
@@ -290,7 +290,7 @@ export function Spinner({ size = 14 }: { size?: number }) {
 }
 
 /**
- * CountUp — animates a numeric value from 0 → target over `duration` ms.
+ * CountUp — animates a numeric value from 0 to target over `duration` ms.
  * Used in stat cards to make the dashboard feel alive. Returns the raw
  * value (not formatted) so callers can pre-format.
  */
@@ -762,7 +762,7 @@ export function FleetRow({
               className="rounded-md border border-line bg-red-dim px-2 py-1.5 text-[11px] font-semibold text-red hover:bg-red/10 transition disabled:opacity-50"
               aria-label={`Delete ${name}`}
             >
-              {deleting ? "Deleting…" : "Delete"}
+              {deleting ? "Deleting..." : "Delete"}
             </button>
           )}
         </div>
@@ -958,7 +958,7 @@ export function HealthGauge({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="font-mono text-[18px] font-semibold tabular-nums animate-countup" style={{ color }}>
-          {value === null || value === undefined ? "—" : value}
+          {value === null || value === undefined ? "-" : value}
         </span>
         <span className="font-mono text-[8px] uppercase tracking-[1px] text-ink-faint">health</span>
       </div>

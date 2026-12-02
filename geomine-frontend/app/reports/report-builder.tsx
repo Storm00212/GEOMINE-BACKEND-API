@@ -14,7 +14,7 @@ export default function ReportBuilder({
   const [to, setTo] = useState("");
   const [status, setStatus] = useState<"idle" | "downloading" | "error">("idle");
 
-  // The CSV download can't be a plain <a href> anymore — a normal browser
+  // The CSV download can't be a plain <a href> anymore - a normal browser
   // navigation to a cross-origin URL carries no Authorization header, so
   // the backend would just 401 it. Instead: fetch it with the token
   // attached, turn the response into a Blob, and trigger the download via
@@ -79,7 +79,7 @@ export default function ReportBuilder({
         </div>
 
         <Button type="submit" disabled={status === "downloading"}>
-          {status === "downloading" ? "Preparing…" : "Download CSV"}
+          {status === "downloading" ? "Preparing..." : "Download CSV"}
         </Button>
 
         {status === "error" && (

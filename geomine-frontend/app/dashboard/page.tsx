@@ -65,7 +65,7 @@ function relTime(iso: string | null) {
 }
 
 function fmtPct(v: number | null) {
-  return v === null || v === undefined ? "—" : `${v}%`;
+  return v === null || v === undefined ? "-" : `${v}%`;
 }
 
 /** Last updated stamp with live dot and relative time */
@@ -291,7 +291,7 @@ const filterCounts = useMemo(() => {
             refresh
           </button>
           <Link href="/reports" className="text-[12.5px] text-cyan hover:underline">
-            Export →
+            Export &gt;
           </Link>
         </div>
       </div>
@@ -312,27 +312,27 @@ const filterCounts = useMemo(() => {
 
       {/* Row 2: key numbers (one row on desktop) */}
       <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard
-          className="!p-3"
-          label="Generators"
-          value={loading ? "—" : <CountUp value={machines.length} />}
-        />
-        <StatCard
-          className="!p-3"
-          label={`Readings (${range}d)`}
-          value={loading ? "—" : <CountUp value={recentInRange.length} />}
-        />
-        <StatCard
-          className="!p-3"
-          label={`Flagged (${range}d)`}
-          value={loading ? "—" : <CountUp value={flaggedInRange.length} />}
-          tone={flaggedInRange.length > 0 ? "amber" : "neutral"}
-        />
-        <StatCard
-          className="!p-3"
-          label="Avg health index"
-          value={loading ? "—" : avgHealth === null ? "—" : <CountUp value={avgHealth} />}
-        />
+          <StatCard
+            className="!p-3"
+            label="Generators"
+            value={loading ? "-" : <CountUp value={machines.length} />}
+          />
+          <StatCard
+            className="!p-3"
+            label={`Readings (${range}d)`}
+            value={loading ? "-" : <CountUp value={recentInRange.length} />}
+          />
+          <StatCard
+            className="!p-3"
+            label={`Flagged (${range}d)`}
+            value={loading ? "-" : <CountUp value={flaggedInRange.length} />}
+            tone={flaggedInRange.length > 0 ? "amber" : "neutral"}
+          />
+          <StatCard
+            className="!p-3"
+            label="Avg health index"
+            value={loading ? "-" : avgHealth === null ? "-" : <CountUp value={avgHealth} />}
+          />
       </div>
 
       {/* Row 3: per-generator loading gauges (left) + bearing temperature (right) */}
@@ -378,7 +378,7 @@ const filterCounts = useMemo(() => {
                       key={s.machine_id}
                       href={`/machines/${s.machine_id}`}
                       name={s.name}
-                      sub={`${loc ?? "Site"} — ${relTime(s.last_reading_at)}${r && r.status !== "healthy" ? ` · ${r.status.replace("_", " ")}` : ""}`}
+                      sub={`${loc ?? "Site"} - ${relTime(s.last_reading_at)}${r && r.status !== "healthy" ? ` - ${r.status.replace("_", " ")}` : ""}`}
                       status={status}
                       tint={tint}
                       reason={reason}
@@ -386,10 +386,10 @@ const filterCounts = useMemo(() => {
                         { label: "LOADING", value: fmtPct(s.loading_pct) },
                         {
                           label: "HEALTH",
-                          value: s.health_index ?? "—",
+                          value: s.health_index ?? "-",
                           tone: status,
                         },
-                        { label: "PRIORITY", value: s.maintenance_priority_score ?? "—" },
+                        { label: "PRIORITY", value: s.maintenance_priority_score ?? "-" },
                       ]}
                     />
                   );
@@ -418,7 +418,7 @@ const filterCounts = useMemo(() => {
                         </span>
                       </span>
                       <span className="font-mono text-[10.5px] text-red">
-                        {group.readings.length} flagged →
+                        {group.readings.length} flagged &gt;
                       </span>
                     </Link>
                     {group.readings.map((r) => (
@@ -462,7 +462,7 @@ const filterCounts = useMemo(() => {
               recentInRange.slice(0, 15).map((r) => (
                 <ListRow key={r.id}>
                   <span className="min-w-0">
-                    <span className="font-medium text-ink">{r.machine_name}</span> —{" "}
+                    <span className="font-medium text-ink">{r.machine_name}</span> -{" "}
                     {r.label}:{" "}
                     <span className="font-mono">{r.value} {r.unit ?? ""}</span>
                   </span>

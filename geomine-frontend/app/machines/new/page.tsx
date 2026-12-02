@@ -80,7 +80,7 @@ export default function NewGeneratorPage() {
   if (authLoading) {
     return (
       <AppShell active="machines">
-        <p className="px-2 py-6 text-[13px] text-ink-faint">Checking administrator access…</p>
+        <p className="px-2 py-6 text-[13px] text-ink-faint">Checking administrator access...</p>
       </AppShell>
     );
   }
@@ -108,7 +108,7 @@ export default function NewGeneratorPage() {
         href="/machines"
         className="mb-4 inline-flex text-[12px] font-medium text-ink-dim transition hover:text-cyan"
       >
-        ← Generators
+        &lt; Generators
       </Link>
       <h1 className="text-[19px] font-semibold">Add generator</h1>
       <p className="mb-6 mt-1 text-[13px] text-ink-dim">
@@ -152,7 +152,7 @@ export default function NewGeneratorPage() {
           </Field>
 
           <Button type="submit" disabled={submitting}>
-            {submitting ? "Adding generator…" : "Add generator"}
+            {submitting ? "Adding generator..." : "Add generator"}
           </Button>
 
           {error && <AuthMessage status="error" message={error} />}
@@ -166,7 +166,7 @@ export default function NewGeneratorPage() {
                 href={`/machines/${createdMachine.id}`}
                 className="mt-3 inline-flex text-[12.5px] font-medium text-cyan hover:underline"
               >
-                View generator →
+                View generator &gt;
               </Link>
             </div>
           )}

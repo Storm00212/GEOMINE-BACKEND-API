@@ -200,31 +200,31 @@ body {
 
 /* Type scale - identical in both themes */
 .text-page-title {
-  @apply text-[22px] font-semibold tracking-[-0.02em];
+  @apply text-[22px] font-bold tracking-[-0.02em];
 }
 .text-stat-number {
-  @apply text-[30px] font-semibold font-mono;
+  @apply text-[30px] font-bold font-mono;
 }
 .text-row-name {
-  @apply text-[14.5px] font-semibold;
+  @apply text-[14.5px] font-bold;
 }
 .text-meta {
-  @apply text-[12.5px] font-medium;
+  @apply text-[12.5px] font-semibold;
 }
 .text-nav {
-  @apply text-[13.5px] font-semibold;
+  @apply text-[13.5px] font-bold;
 }
 .text-nav-active {
   @apply text-[13.5px] font-bold;
 }
 .text-alert {
-  @apply text-[13.5px] font-semibold;
+  @apply text-[13.5px] font-bold;
 }
 .text-label {
-  @apply text-[12px] font-semibold font-mono uppercase tracking-[0.08em];
+  @apply text-[12px] font-bold font-mono uppercase tracking-[0.04em];
 }
 .text-small-mono {
-  @apply text-[11.5px] font-semibold font-mono;
+  @apply text-[11.5px] font-bold font-mono;
 }
 
 /* Reduced motion */

@@ -10,7 +10,7 @@ import { Card, DividerLabel, MetricTile } from "@/app/components/geomine-theme";
 import { statusFromHealth } from "@/app/components/theme-utils";
 
 function fmt(v: number | null | undefined, unit = "") {
-  return v === null || v === undefined ? "—" : `${v}${unit}`;
+  return v === null || v === undefined ? "-" : `${v}${unit}`;
 }
 
 export default function MetricsPanel({
@@ -45,7 +45,7 @@ export default function MetricsPanel({
       </Card>
 
       <Card>
-        <DividerLabel>Calculated — physics</DividerLabel>
+        <DividerLabel>Calculated - physics</DividerLabel>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <MetricTile label="Loading" value={fmt(snapshot.loading_pct, "%")} tone="cyan" />
           <MetricTile label="Apparent power" value={fmt(snapshot.apparent_power_kva, " kVA")} tone="cyan" />
@@ -53,14 +53,14 @@ export default function MetricsPanel({
           <MetricTile label="Frequency" value={fmt(snapshot.frequency_hz, " Hz")} tone="cyan" />
           <MetricTile
             label="Fuel efficiency"
-            value={fuelConsumption?.l_per_kwh ? `${fuelConsumption.l_per_kwh} L/kWh` : "—"}
+            value={fuelConsumption?.l_per_kwh ? `${fuelConsumption.l_per_kwh} L/kWh` : "-"}
             hint={fuelConsumption && fuelConsumption.note !== "ok" ? fuelConsumption.note : undefined}
           />
         </div>
       </Card>
 
       <Card>
-        <DividerLabel>Heuristic — pending calibration</DividerLabel>
+        <DividerLabel>Heuristic - pending calibration</DividerLabel>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <MetricTile
             label="Thermal stress"
@@ -85,17 +85,17 @@ export default function MetricsPanel({
           />
           <MetricTile
             label="Overload (30d)"
-            value={overload ? `${overload.overload_minutes} min` : "—"}
+            value={overload ? `${overload.overload_minutes} min` : "-"}
             hint={overload ? `${overload.sample_count} samples` : undefined}
           />
           <MetricTile
             label="Idle (30d)"
-            value={idle ? `${idle.idle_minutes} min` : "—"}
+            value={idle ? `${idle.idle_minutes} min` : "-"}
             hint={idle ? `${idle.sample_count} samples` : undefined}
           />
           <MetricTile
             label="PF trend"
-            value={pfTrend ? pfTrend.direction.replace("_", " ") : "—"}
+            value={pfTrend ? pfTrend.direction.replace("_", " ") : "-"}
             tone={
               pfTrend?.direction === "declining"
                 ? "amber"

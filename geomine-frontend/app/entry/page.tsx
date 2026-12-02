@@ -15,7 +15,7 @@ export default function EntryPage() {
   if (loading) {
     return (
       <AppShell active="entry">
-        <p className="px-2 py-6 text-[13px] text-ink-faint">Loading…</p>
+        <p className="px-2 py-6 text-[13px] text-ink-faint">Loading...</p>
       </AppShell>
     );
   }

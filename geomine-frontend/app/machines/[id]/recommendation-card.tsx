@@ -56,14 +56,14 @@ export default function RecommendationCard({
       </div>
       <ul className="mt-3 space-y-1.5 text-[12.5px] text-ink-dim">
         {recommendation.reasons.map((r, i) => (
-          <li key={i} className="flex gap-2">
-            <span className={style.accent}>—</span>
-            <span>{r}</span>
-          </li>
+             <li key={i} className="flex gap-2">
+               <span className={style.accent}>-</span>
+               <span>{r}</span>
+             </li>
         ))}
       </ul>
       <p className="mt-3 font-mono text-[10.5px] text-ink-faint">
-        Rule-based triage guidance from recent readings — not a diagnosis. Verify against the
+        Rule-based triage guidance from recent readings - not a diagnosis. Verify against the
         reasons above before acting.
       </p>
     </Card>

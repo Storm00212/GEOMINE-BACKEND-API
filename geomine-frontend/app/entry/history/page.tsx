@@ -21,7 +21,7 @@ export default function EntryHistoryPage() {
   if (loading) {
     return (
       <AppShell active="entry">
-        <p className="px-2 py-6 text-[13px] text-ink-faint">Loading…</p>
+        <p className="px-2 py-6 text-[13px] text-ink-faint">Loading...</p>
       </AppShell>
     );
   }
@@ -43,7 +43,7 @@ export default function EntryHistoryPage() {
         {readings.map((r: any) => (
           <ListRow key={r.id}>
             <span className="min-w-0 flex items-center gap-2">
-              <span className="font-medium text-ink">{r.machines?.name}</span> —{" "}
+              <span className="font-medium text-ink">{r.machines?.name}</span> -{" "}
               {r.parameter_definitions?.label}:{" "}
               <span className="font-mono">
                 {r.value} {r.parameter_definitions?.unit}
