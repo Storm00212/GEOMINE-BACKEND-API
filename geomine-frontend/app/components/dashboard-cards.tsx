@@ -205,10 +205,10 @@ export function BearingTempStrip({
   if (fleet.length === 0) return null;
 
   function tempTone(t: number | null): { bar: string; text: string; tone: "green" | "amber" | "red" | "neutral" } {
-    if (t === null || t === undefined) return { bar: "bg-line", text: "text-ink-faint", tone: "neutral" };
-    if (t < 65) return { bar: "bg-green", text: "text-green", tone: "green" };
-    if (t < 80) return { bar: "bg-amber", text: "text-amber", tone: "amber" };
-    return { bar: "bg-red", text: "text-red", tone: "red" };
+    if (t === null || t === undefined) return { bar: "bg-[rgb(var(--chart-grid))]", text: "text-[rgb(var(--chart-axis))]", tone: "neutral" };
+    if (t < 65) return { bar: "bg-[rgb(var(--chart-series-1))]", text: "text-[rgb(var(--chart-series-1))]", tone: "green" };
+    if (t < 80) return { bar: "bg-[rgb(var(--chart-series-2))]", text: "text-[rgb(var(--chart-series-2))]", tone: "amber" };
+    return { bar: "bg-[rgb(var(--chart-series-3))]", text: "text-[rgb(var(--chart-series-3))]", tone: "red" };
   }
 
   // Map temp 45-100°C to 0-100% bar fill.
@@ -224,10 +224,10 @@ export function BearingTempStrip({
         <div className="font-mono text-[10.5px] uppercase tracking-[1px] text-ink-faint">
           bearing / stator temperature
         </div>
-        <div className="font-mono text-[9.5px] text-ink-faint">
-          <span className="mr-3"><span className="inline-block h-1.5 w-3 align-middle bg-green" /> &lt;65°C</span>
-          <span className="mr-3"><span className="inline-block h-1.5 w-3 align-middle bg-amber" /> 65–80</span>
-          <span><span className="inline-block h-1.5 w-3 align-middle bg-red" /> &gt;80</span>
+        <div className="font-mono text-[9.5px] text-[rgb(var(--chart-axis))]">
+          <span className="mr-3"><span className="inline-block h-1.5 w-3 align-middle bg-[rgb(var(--chart-series-1))]" /> &lt;65°C</span>
+          <span className="mr-3"><span className="inline-block h-1.5 w-3 align-middle bg-[rgb(var(--chart-series-2))]" /> 65–80</span>
+          <span><span className="inline-block h-1.5 w-3 align-middle bg-[rgb(var(--chart-series-3))]" /> &gt;80</span>
         </div>
       </div>
       <div className="space-y-2">

@@ -39,6 +39,16 @@
   --alert-bg: 43 23 22;
   --alert-text: 255 217 215;
   --shadow-opacity: 0.4;
+  /* Chart colours - Dark */
+  --chart-series-1: 74 222 155;
+  --chart-series-2: 245 179 71;
+  --chart-series-3: 255 120 115;
+  --chart-series-4: 135 217 166;
+  --chart-grid: 39 56 47;
+  --chart-axis: 169 189 177;
+  --chart-track: 32 46 39;
+  --chart-tooltip-bg: 18 29 24;
+  --chart-tooltip-border: 39 56 47;
 }
 
 html[data-theme="dark"] {
@@ -75,6 +85,16 @@ html[data-theme="light"] {
   --alert-bg: 251 233 232;
   --alert-text: 58 22 20;
   --shadow-opacity: 0.14;
+  /* Chart colours - Light */
+  --chart-series-1: 11 122 79;
+  --chart-series-2: 138 82 6;
+  --chart-series-3: 169 50 46;
+  --chart-series-4: 185 217 197;
+  --chart-grid: 203 217 208;
+  --chart-axis: 58 80 69;
+  --chart-track: 220 229 224;
+  --chart-tooltip-bg: 255 255 255;
+  --chart-tooltip-border: 203 217 208;
 }
 
 body {
@@ -137,17 +157,17 @@ body {
 }
 
 .recharts-cartesian-grid line {
-  stroke: rgb(var(--line-soft));
+  stroke: rgb(var(--chart-grid));
 }
 .recharts-text {
-  fill: rgb(var(--ink-dim));
+  fill: rgb(var(--chart-axis));
 }
 .recharts-tooltip-wrapper:focus {
   outline: none;
 }
 .gm-chart-tooltip {
-  background: rgb(var(--panel));
-  border: 1px solid rgb(var(--line));
+  background: rgb(var(--chart-tooltip-bg));
+  border: 1px solid rgb(var(--chart-tooltip-border));
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 12px;
