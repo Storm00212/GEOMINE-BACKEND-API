@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Generate PWA Icons</title>
+  <style>
+    body { font-family: system-ui; padding: 20px; max-width: 800px; margin: 0 auto; }
+    .icon-preview { display: inline-block; margin: 10px; text-align: center; }
+    canvas { border: 1px solid #ccc; background: #f0f0f0; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; background: #0B7A4F; color: white; border: none; border-radius: 4px; }
+    button:hover { background: #09603F; }
+    .size { font-size: 12px; color: #666; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>GEOMINE PWA Icon Generator</h1>
+  <p>Click "Generate All Icons" to create all required PWA icon sizes. Then right-click each canvas and "Save image as..." to save as PNG.</p>
+  <button onclick="generateAll()">Generate All Icons</button>
+  <div id="icons"></div>
+
+  <script>
+    const sizes = [72, 96, 128, 144, 152, 192, 384, 512];
+    const container = document.getElementById('icons');
+
+    function drawIcon(ctx, size) {
+      // Background
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#0B7A4F');
+      gradient.addColorStop(1, '#0E1F18');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+
+      // Rounded rect clip
+      const radius = size * 0.125;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, radius);
+      ctx.clip();
+
+      // Background
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+
+      // Main white rectangle
+      const rectSize = size * 0.5;
+      const rectX = (size - rectSize) / 2;
+      const rectY = (size - rectSize) / 2;
+      ctx.fillStyle = 'white';
+      ctx.fillRect(rectX, rectY, rectSize, rectSize);
+
+      // Inner green rectangle
+      const innerSize = rectSize * 0.625;
+      const innerX = (size - innerSize) / 2;
+      const innerY = (size - innerSize) / 2;
+      ctx.fillStyle = '#0B7A4F';
+      ctx.fillRect(innerX, innerY, innerSize, innerSize);
+
+      // Center white circle
+      const centerX = size / 2;
+      const centerY = size / 2;
+      const circleRadius = size * 0.0625;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, circleRadius, 0, Math.PI * 2);
+      ctx.fillStyle = '#0B7A4F';
+      ctx.fill();
+
+      // Center white dot
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, circleRadius * 0.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'white';
+      ctx.fill();
+    }
+
+    function generateAll() {
+      container.innerHTML = '';
+      sizes.forEach(size => {
+        const div = document.createElement('div');
+        div.className = 'icon-preview';
+
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        drawIcon(ctx, size);
+
+        const link = document.createElement('a');
+        link.href = canvas.toDataURL('image/png');
+        link.download = `icon-${size}x${size}.png`;
+        link.appendChild(canvas);
+
+        const sizeLabel = document.createElement('div');
+        sizeLabel.className = 'size';
+        sizeLabel.textContent = `${size}x${size}px`;
+
+        div.appendChild(link);
+        div.appendChild(sizeLabel);
+        container.appendChild(div);
+      }
+    }
+  </script>
+</body>
+</html>
